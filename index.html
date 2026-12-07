@@ -1,0 +1,3256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ Thống Thẩm Định & Chấm Điểm Sáng Kiến Cơ Sở Phường Hai Bà Trưng 2026</title>
+  <!-- Cấu hình App cài đặt (PWA) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              serif: ['"Times New Roman"', 'Times', 'Merriweather', 'serif']
+            },
+            colors: {
+              gov: {
+                50: '#f0f5ff',
+                600: '#1d4ed8',
+                700: '#1e40af',
+                800: '#1e3a8a',
+                900: '#0f172a'
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #printContainer, #printContainer * { visibility: visible; }
+      #printContainer {
+        position: absolute;
+        left: 0; top: 0; width: 100%; margin: 0; padding: 0;
+        font-family: "Times New Roman", Times, serif !important;
+      }
+      .no-print { display: none !important; }
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    input[type=range] { accent-color: #1e40af; }
+  </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- THANH TIÊU ĐỀ HỆ THỐNG -->
+  <header class="bg-gov-800 text-white sticky top-0 z-40 shadow no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600/80 border border-blue-400 flex items-center justify-center font-bold text-lg text-amber-300 shadow">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold uppercase tracking-wide">Hệ Thống Thẩm Định Sáng Kiến Cơ Sở Phường Hai Bà Trưng 2026</h1>
+            <span class="hidden sm:inline-flex px-2 py-0.5 text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-full">
+              Đối Soát Đa Tầng & Rubric Chuẩn
+            </span>
+          </div>
+          <p class="text-[11px] text-blue-200">Tự động nhận diện tên sáng kiến, tác giả đầu tiên & đơn vị công tác, đối soát trùng lặp 3 mức, bóc tách minh chứng</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnInstallPWA" onclick="installPwaApp()" class="hidden px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-900 text-xs font-extrabold rounded-lg transition shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-download"></i>
+          <span>Cài Thành App</span>
+        </button>
+        <button type="button" onclick="loadOfficialSample('sample_1')" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold rounded-lg transition shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-file-shield text-amber-300"></i>
+          <span class="hidden md:inline">Mẫu Báo Cáo Chuẩn</span>
+        </button>
+        <button type="button" onclick="resetFormState()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span class="hidden sm:inline">Làm mới</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full no-print">
+
+    <!-- KHU VỰC TẢI LÊN FILE SÁNG KIẾN (INPUT GỐC TRỰC TIẾP + KÉO-THẢ) -->
+    <div id="uploadDropZone" class="bg-white rounded-xl shadow-sm border-2 border-dashed border-slate-300 hover:border-blue-500 transition p-4 sm:p-5 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 text-gov-700 flex items-center justify-center text-2xl flex-shrink-0">
+            <i class="fa-solid fa-file-word"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              1. Tải Lên Hồ Sơ Sáng Kiến (.docx, .doc, .txt)
+              <span id="fileStatusBadge" class="hidden text-[10px] px-2 py-0.5 rounded font-bold border">Chưa nạp</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Chọn tệp trực tiếp bên cạnh hoặc <strong>kéo thả file Word (.docx, .doc, .txt)</strong> vào khung này.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center flex-wrap gap-2.5">
+          <input type="file" id="documentFileInput" accept=".docx,.doc,.txt" onchange="handleDocumentUpload(event)"
+            class="block text-xs text-slate-600 max-w-[260px]
+                   file:mr-2.5 file:py-2 file:px-3.5 file:rounded-lg file:border-0
+                   file:text-xs file:font-bold file:bg-gov-700 file:text-white
+                   hover:file:bg-gov-800 file:cursor-pointer cursor-pointer">
+
+          <button type="button" onclick="pasteFromClipboard()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold rounded-lg transition flex items-center gap-1.5" title="Dán nhanh văn bản đã sao chép từ Word">
+            <i class="fa-solid fa-paste text-blue-600"></i>
+            <span>Dán từ bộ nhớ tạm</span>
+          </button>
+
+          <button type="button" id="btnAutoScore" onclick="runAutomatedAssessment()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Phân Tích & Chấm Điểm</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CẢNH BÁO PHÂN LOẠI VĂN BẢN (NĐ 30/2020/NĐ-CP & MẪU PHỤ LỤC 2) -->
+      <div id="docTypeAlertBanner" class="hidden mt-4 p-4 rounded-xl border-2 text-xs shadow-sm">
+        <div class="flex items-start gap-3">
+          <div id="docTypeAlertIcon" class="text-xl mt-0.5 flex-shrink-0"></div>
+          <div class="flex-1 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 id="docTypeAlertTitle" class="font-extrabold text-sm uppercase"></h3>
+              <span id="docTypeAlertBadge" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold"></span>
+            </div>
+            <div id="docTypeAlertBody" class="leading-relaxed space-y-1"></div>
+            <div id="docTypeAlertActions" class="hidden pt-2 flex flex-wrap gap-2">
+              <button type="button" onclick="forceRunAssessmentAnyway()" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg font-bold text-[11px] transition">
+                <i class="fa-solid fa-forward mr-1"></i> Bỏ qua cảnh báo & Vẫn chấm thử
+              </button>
+              <button type="button" onclick="resetFormState()" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white rounded-lg font-bold text-[11px] transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i> Xóa & Chọn lại file Phụ lục 2
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANNER BÁO CÁO NHANH -->
+      <div id="quickScanBanner" class="hidden mt-4 p-3.5 rounded-xl border bg-slate-50 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2 mb-2">
+          <div class="flex items-center gap-2 font-bold text-slate-800">
+            <i id="scanStatusIcon" class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+            <span>Kết Quả Quét Sơ Bộ Hồ Sơ</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="scanWordStat" class="text-[11px] font-mono text-slate-600 bg-white px-2 py-0.5 rounded border">0 từ (~0 trang)</span>
+            <span id="scanComplianceBadge" class="text-[11px] px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800">Đang quét</span>
+          </div>
+        </div>
+        <div id="scanDetailsText" class="text-slate-600 leading-relaxed space-y-1"></div>
+      </div>
+    </div>
+
+    <!-- CHẾ ĐỘ THẨM ĐỊNH -->
+    <div class="mb-5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div onclick="setAssessmentMode('standard')" id="btnTabStandard" class="cursor-pointer border-2 border-gov-700 bg-blue-50/70 p-3.5 rounded-xl flex items-start gap-3 transition shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-gov-700 text-white flex items-center justify-center text-lg flex-shrink-0">
+          <i class="fa-solid fa-chart-column"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-xs sm:text-sm font-bold text-gov-800 uppercase">Chế Độ 1: Thang Điểm 100 Theo Rubric Minh Chứng</h3>
+            <span class="px-2 py-0.2 text-[10px] font-bold bg-blue-200 text-blue-900 rounded">Quy chế chuẩn</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-0.5">Tính mới (35đ) + Áp dụng & Nhân rộng (30đ) + Hiệu quả & Minh chứng (35đ).</p>
+        </div>
+      </div>
+
+      <div onclick="setAssessmentMode('special')" id="btnTabSpecial" class="cursor-pointer border-2 border-transparent bg-white hover:border-slate-300 p-3.5 rounded-xl flex items-start gap-3 transition shadow-sm">
+        <div class="w-10 h-10 rounded-lg bg-purple-700 text-white flex items-center justify-center text-lg flex-shrink-0">
+          <i class="fa-solid fa-award"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800 uppercase">Chế Độ 2: Đặc Cách Đề Tài Nghiên Cứu Khoa Học</h3>
+            <span class="px-2 py-0.2 text-[10px] font-bold bg-purple-100 text-purple-900 rounded">Khoản 2 Điều 1 QĐ 116</span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-0.5">Đề tài NCKH nghiệm thu từ "Đạt" trở lên, áp dụng thực tế có hiệu quả rõ rệt.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHUNG CHIA ĐÔI MÀN HÌNH -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- CỘT TRÁI (5 Cột): NỘI DUNG VĂN BẢN & BÁO CÁO BẰNG CHỨNG TRÍCH XUẤT -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col h-[950px] overflow-hidden">
+          <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-regular fa-file-lines text-gov-700"></i>
+              Nội Dung Đơn & Bản Mô Tả Sáng Kiến
+            </span>
+            <div class="flex items-center gap-2">
+              <span id="docWordsBadge" class="text-[11px] text-slate-500 font-mono">0 từ</span>
+              <button type="button" onclick="clearDocText()" title="Xóa nội dung" class="text-slate-400 hover:text-rose-500 text-xs">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 p-3 flex flex-col bg-slate-50/40 min-h-[250px]">
+            <textarea id="docContentArea"
+                      placeholder="Nội dung file Word sẽ hiển thị tại đây ngay sau khi bạn chọn tệp tin. Bạn cũng có thể dán trực tiếp (Ctrl+V) toàn văn báo cáo vào đây..."
+                      oninput="onManualTextInput()"
+                      class="w-full flex-1 p-3 text-xs leading-relaxed font-sans text-slate-800 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 custom-scroll resize-none whitespace-pre-wrap"></textarea>
+          </div>
+
+          <!-- BÁO CÁO BẰNG CHỨNG TRÍCH XUẤT (SỐ LIỆU, HÌNH ẢNH, ĐƯỜNG LINK) -->
+          <div class="border-t border-slate-200 bg-white p-3.5 space-y-3 overflow-y-auto custom-scroll max-h-[600px]">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+                <i class="fa-solid fa-magnifying-glass-chart text-gov-700"></i>
+                Báo Cáo Minh Chứng Trích Xuất Từ Hồ Sơ
+              </span>
+              <span id="extractedMetricCount" class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-mono">0 minh chứng</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+              <div class="p-1.5 rounded bg-blue-50 border border-blue-200">
+                <div class="text-slate-500 font-medium">Số liệu định lượng</div>
+                <div id="statCountNumbers" class="font-bold text-blue-800 text-xs font-mono">0</div>
+              </div>
+              <div class="p-1.5 rounded bg-purple-50 border border-purple-200">
+                <div class="text-slate-500 font-medium">Hình ảnh minh chứng</div>
+                <div id="statCountImages" class="font-bold text-purple-800 text-xs font-mono">0</div>
+              </div>
+              <div class="p-1.5 rounded bg-teal-50 border border-teal-200">
+                <div class="text-slate-500 font-medium">Đường link minh chứng</div>
+                <div id="statCountLinks" class="font-bold text-teal-800 text-xs font-mono">0</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-bold text-emerald-800 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                Số liệu, hình ảnh, đường link & câu dẫn tìm thấy:
+              </div>
+              <div id="extractedMetricsList" class="space-y-1 text-[11px]">
+                <p class="text-slate-400 italic">Chưa có dữ liệu trích xuất từ văn bản.</p>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <div class="text-[11px] font-bold text-amber-900 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-circle-exclamation text-amber-600"></i>
+                Điểm còn thiếu minh chứng / cần kiểm chứng thêm:
+              </div>
+              <div id="missingEvidenceList" class="space-y-1 text-[11px]">
+                <p class="text-slate-400 italic">Chưa phân tích khoảng trống minh chứng.</p>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <div class="text-[11px] font-bold text-rose-800 mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-shield-halved text-rose-600"></i>
+                Trạng thái đối soát trùng lặp:
+              </div>
+              <div id="riskAlertsList" class="space-y-1 text-[11px]">
+                <p class="text-slate-400 italic">Chưa có kết quả đối soát trùng lặp.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI (7 Cột): THÔNG TIN HỒ SƠ, ĐỐI SOÁT TRÙNG LẶP & BẢNG RUBRIC CHẤM ĐIỂM -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- THÔNG TIN HỒ SƠ -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
+          <div class="border-b border-slate-100 pb-2.5 mb-3 flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-900 uppercase flex items-center gap-2">
+              <i class="fa-solid fa-id-card text-gov-700"></i>
+              2. Thông Tin Hồ Sơ Sáng Kiến
+            </h3>
+            <span class="text-[10px] text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Lấy đơn vị công tác của tác giả đầu tiên
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+            <div class="sm:col-span-12 bg-amber-50/70 border border-amber-200 rounded-lg p-2.5">
+              <label class="block font-bold text-amber-950 mb-1 flex items-center gap-1.5">
+                <i class="fa-solid fa-user-check text-amber-700"></i>
+                Họ và tên Người đánh giá (Giám khảo) <span class="text-rose-500">*</span>
+                <span class="text-[10px] font-normal text-amber-800">(Tự động ghi nhớ trên trình duyệt cho các bài chấm sau)</span>
+              </label>
+              <input type="text" id="infoEvaluatorName" oninput="saveEvaluatorName()" placeholder="Nhập họ tên giám khảo / thành viên tổ thẩm định (VD: Phạm Minh Cường)..."
+                class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none font-semibold text-slate-900">
+            </div>
+
+            <div class="sm:col-span-12">
+              <label class="block font-semibold text-slate-700 mb-1">Tên sáng kiến / Tên đề tài <span class="text-rose-500">*</span></label>
+              <input type="text" id="infoTitle" placeholder="Tự động nhận diện từ file Word hoặc nhập tên sáng kiến..."
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none font-medium">
+            </div>
+
+            <div class="sm:col-span-6">
+              <label class="block font-semibold text-slate-700 mb-1">Tác giả chính (hoặc Chủ nhiệm) <span class="text-rose-500">*</span></label>
+              <input type="text" id="infoAuthor" placeholder="Tác giả đứng đầu / chủ nhiệm"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none font-medium">
+            </div>
+
+            <div class="sm:col-span-6">
+              <label class="block font-semibold text-slate-700 mb-1">Đơn vị công tác (Đơn vị nộp sáng kiến) <span class="text-rose-500">*</span></label>
+              <input type="text" id="infoDepartment" placeholder="Ví dụ: Trạm Y tế phường Hai Bà Trưng"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+
+            <div class="sm:col-span-6">
+              <label class="block font-semibold text-slate-700 mb-1">Thời điểm áp dụng lần đầu</label>
+              <input type="date" id="infoApplyDate" onchange="validateTimeLimit()"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none font-sans">
+            </div>
+
+            <div class="sm:col-span-6">
+              <label class="block font-semibold text-slate-700 mb-1">Ngày nộp hồ sơ / Thẩm định</label>
+              <input type="date" id="infoEvalDate" onchange="validateTimeLimit()"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none font-sans">
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div id="checkTimeLimitBox" class="px-3 py-1.5 rounded bg-slate-50 border border-slate-200 flex items-center gap-2">
+              <span>Thời hiệu áp dụng (≤ 1 năm):</span>
+              <strong id="badgeTimeLimit" class="text-slate-700 font-mono">Hợp lệ</strong>
+            </div>
+            <div id="badgeDuplicateStatusBox" class="px-3 py-1.5 rounded bg-slate-100 border border-slate-200 flex items-center gap-2">
+              <span>Đối soát trùng lặp:</span>
+              <strong id="badgeDuplicateStatus" class="text-slate-700">Chưa đối soát</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- BẢNG ĐIỂM CHẾ ĐỘ 1: THANG ĐIỂM 100 THEO RUBRIC MINH CHỨNG -->
+        <div id="panelStandardScoring" class="space-y-4">
+
+          <!-- TIÊU CHÍ 1: TÍNH MỚI & TÍNH SÁNG TẠO (Tối đa 35 điểm) -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-blue-50 px-4 py-3 border-b border-blue-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-gov-700 text-white text-xs font-bold flex items-center justify-center">1</span>
+                <div>
+                  <h4 class="font-bold text-slate-900 text-xs sm:text-sm uppercase">Tiêu Chí 1: Tính Mới & Tính Sáng Tạo</h4>
+                  <p class="text-[11px] text-slate-500">Tối đa 35 điểm — Chấm theo Rubric mức độ khác biệt, tính độc lập và chưa bộc lộ</p>
+                </div>
+              </div>
+              <div class="text-right flex items-baseline gap-1">
+                <span id="scoreDisplayC1" class="text-xl font-black text-gov-700 font-mono">0</span>
+                <span class="text-xs text-slate-500 font-semibold">/35 đ</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 space-y-3 text-xs">
+
+              <!-- BỘ TRA CỨU TRÙNG LẶP ĐA TẦNG -->
+              <div class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/70 mb-3 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-xs text-blue-950 flex items-center gap-1.5">
+                    <i class="fa-solid fa-radar text-blue-700"></i>
+                    Bộ Tra Cứu Trùng Lặp Đa Tầng (Cụm Từ Khóa Đặc Thù & Ngữ Cảnh):
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="refreshCoreKeywords()" class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-blue-800 border border-blue-300 hover:bg-blue-100 transition">
+                      <i class="fa-solid fa-rotate mr-1"></i> Cập nhật cụm từ khóa
+                    </button>
+                    <button type="button" onclick="runAutoDuplicateSearchNow()" class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-700 text-white hover:bg-blue-800 transition">
+                      <i class="fa-solid fa-bolt mr-1"></i> Tự quét mạng ngay
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-blue-900 mb-1">
+                    Cụm từ khóa đặc thù trích xuất (đã lọc từ ngắn & từ chung chung):
+                  </label>
+                  <input type="text" id="coreKeywordsInput" placeholder="Tự động trích xuất cụm từ khóa chuyên môn/nghiệp vụ sau khi nạp sáng kiến..."
+                    class="w-full px-2.5 py-1.5 rounded-lg border border-blue-300 bg-white text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="verifyDuplicateMultiLayer('core_idea')" class="px-2.5 py-1.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded text-xs font-semibold flex items-center gap-1 shadow-sm transition">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i> Tìm theo ý tưởng & từ khóa cốt lõi
+                  </button>
+                  <button type="button" onclick="verifyDuplicateMultiLayer('initiative_docs')" class="px-2.5 py-1.5 bg-white hover:bg-indigo-100 text-indigo-900 border border-indigo-300 rounded text-xs font-semibold flex items-center gap-1 shadow-sm transition">
+                    <i class="fa-solid fa-file-lines text-indigo-600"></i> Quét hồ sơ / báo cáo sáng kiến
+                  </button>
+                  <button type="button" onclick="verifyDuplicateMultiLayer('hanoi_gov')" class="px-2.5 py-1.5 bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded text-xs font-semibold flex items-center gap-1 shadow-sm transition">
+                    <i class="fa-solid fa-building-columns text-emerald-700"></i> Quét cổng Hà Nội & .gov.vn
+                  </button>
+                  <button type="button" onclick="verifyDuplicateMultiLayer('scholar_pdf')" class="px-2.5 py-1.5 bg-white hover:bg-purple-100 text-purple-900 border border-purple-300 rounded text-xs font-semibold flex items-center gap-1 shadow-sm transition">
+                    <i class="fa-solid fa-graduation-cap text-purple-700"></i> Tìm tài liệu PDF / chuyên khảo
+                  </button>
+                  <button type="button" onclick="verifyDuplicateMultiLayer('exact')" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded text-xs font-semibold flex items-center gap-1 shadow-sm transition">
+                    <i class="fa-solid fa-quote-left text-slate-600"></i> Khớp nguyên văn tên
+                  </button>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-blue-200/80">
+                  <input type="text" id="duplicateFindingNote" placeholder="Tự động điền nguồn đối chứng khi quét mạng (hoặc nhập ghi chú đối chứng)..."
+                    class="w-full px-2.5 py-1.5 rounded border border-slate-300 bg-white text-xs focus:ring-1 focus:ring-blue-500">
+
+                  <!-- 3 NÚT HIỂN THỊ KẾT QUẢ TỰ ĐỘNG TRA SOÁT -->
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" id="btnDupNone" onclick="setDuplicateConclusion('none')" class="px-2.5 py-2 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold text-[11px] rounded-lg transition flex items-center justify-center gap-1.5">
+                      <i class="fa-solid fa-circle-check"></i> <span>Không trùng lặp</span>
+                    </button>
+                    <button type="button" id="btnDupPartial" onclick="setDuplicateConclusion('partial')" class="px-2.5 py-2 bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 font-bold text-[11px] rounded-lg transition flex items-center justify-center gap-1.5">
+                      <i class="fa-solid fa-triangle-exclamation"></i> <span>Khá trùng lặp</span>
+                    </button>
+                    <button type="button" id="btnDupExact" onclick="setDuplicateConclusion('exact')" class="px-2.5 py-2 bg-white hover:bg-rose-50 text-rose-800 border border-rose-300 font-bold text-[11px] rounded-lg transition flex items-center justify-center gap-1.5">
+                      <i class="fa-solid fa-ban"></i> <span>Có trùng lặp</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 1.1 -->
+              <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-slate-800">1.1. Không trùng lặp với giải pháp đã nộp trước (Tối đa 10đ)</span>
+                  <span class="font-bold font-mono text-gov-700 text-sm"><span id="val_c1_1">0</span>/10đ</span>
+                </div>
+                <div class="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded border border-slate-200/80">
+                  <strong>Rubric:</strong> <span id="rubric_c1_1"></span>
+                </div>
+                <input type="range" id="c1_sub1" min="0" max="10" step="1" value="0" oninput="onScoreSliderChange('c1_1')" class="w-full">
+                <p id="reason_c1_1" class="text-[11px] text-slate-600 italic"></p>
+              </div>
+
+              <!-- 1.2 -->
+              <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-slate-800">1.2. Chưa bị bộc lộ công khai đến mức làm theo ngay (Tối đa 10đ)</span>
+                  <span class="font-bold font-mono text-gov-700 text-sm"><span id="val_c1_2">0</span>/10đ</span>
+                </div>
+                <div class="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded border border-slate-200/80">
+                  <strong>Rubric:</strong> <span id="rubric_c1_2"></span>
+                </div>
+                <input type="range" id="c1_sub2" min="0" max="10" step="1" value="0" oninput="onScoreSliderChange('c1_2')" class="w-full">
+                <p id="reason_c1_2" class="text-[11px] text-slate-600 italic"></p>
+              </div>
+
+              <!-- 1.3 -->
+              <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-slate-800">1.3. Tính tự nghiên cứu, không sao chép nguyên xi (Tối đa 8đ)</span>
+                  <span class="font-bold font-mono text-gov-700 text-sm"><span id="val_c1_3">0</span>/8đ</span>
+                </div>
+                <div class="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded border border-slate-200/80">
+                  <strong>Rubric:</strong> <span id="rubric_c1_3"></span>
+                </div>
+                <input type="range" id="c1_sub3" min="0" max="8" step="1" value="0" oninput="onScoreSliderChange('c1_3')" class="w-full">
+                <p id="reason_c1_3" class="text-[11px] text-slate-600 italic"></p>
+              </div>
+
+              <!-- 1.4 -->
+              <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-slate-800">1.4. Vượt lên quy trình, quy chuẩn bắt buộc thông thường (Tối đa 7đ)</span>
+                  <span class="font-bold font-mono text-gov-700 text-sm"><span id="val_c1_4">0</span>/7đ</span>
+                </div>
+                <div class="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded border border-slate-200/80">
+                  <strong>Rubric:</strong> <span id="rubric_c1_4"></span>
+                </div>
+                <input type="range" id="c1_sub4" min="0" max="7" step="1" value="0" oninput="onScoreSliderChange('c1_4')" class="w-full">
+                <p id="reason_c1_4" class="text-[11px] text-slate-600 italic"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- TIÊU CHÍ 2: KHẢ NĂNG ÁP DỤNG & NHÂN RỘNG (Tối đa 30 điểm) -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-indigo-50 px-4 py-3 border-b border-indigo-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                <div>
+                  <h4 class="font-bold text-slate-900 text-xs sm:text-sm uppercase">Tiêu Chí 2: Khả Năng Áp Dụng & Nhân Rộng</h4>
+                  <p class="text-[11px] text-slate-500">Tối đa 30 điểm — Chấm theo Rubric vận hành thực tế, tính vừa sức và khả năng nhân rộng</p>
+                </div>
+              </div>
+              <div class="text-right flex items-baseline gap-1">
+                <span id="scoreDisplayC2" class="text-xl font-black text-indigo-700 font-mono">0</span>
+                <span class="text-xs text-slate-500 font-semibold">/30 đ</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 space-y-3 text-xs">
+              <!-- 2.1 -->
+              <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-slate-800">2.1. Đã áp dụng hoặc áp dụng thử nghiệm có kết quả (Tối đa 12đ)</span>
+                  <span class="font-bold font-mono text-indigo-700 text-sm"><span id="val_c2_1">0</span>/12đ</span>
+                </div>
+                <div class="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded border border-slate-200/80">
+                  <strong>Rubric:</strong> <span id="rubric_c2_1"></span>
+                </div>
+                <input type="range" id="c2_sub1" min="0" max="12" step="1" value="0" oninput="onScoreSliderChange('c2_1')" class="w-full">
+                <p id="reason_c2_1" class="text-[11px] text-slate-600 italic"></p>
+              </div>
+
+              <!-- 2.2 -->
+              <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-slate-800">2.2. Phù hợp chức năng nhiệm vụ, điều kiện thực tế (Tối đa 8đ)</span>
+                  <span class="font-bold font-mono text-indigo-700 text-sm"><span id="val_c2_2">0</span>/8đ</span>
+                </div>
+                <div class="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded border border-slate-200/80">
+                  <strong>Rubric:</strong> <span id="rubric_c2_2"></span>
+                </div>
+                <input type="range" id="c2_sub2" min="0" max="8" step="1" value="0" oninput="onScoreSliderChange('c2_2')" class="w-full">
+                <p id="reason_c2_2" class="text-[11px] text-slate-600 italic"></p>
+              </div>
+
+              <!-- 2.3 -->
+              <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-slate-800">2.3. Khả năng chuyển giao, phổ biến nhân rộng (Tối đa 10đ)</span>
+                  <span class="font-bold font-mono text-indigo-700 text-sm"><span id="val_c2_3">0</span>/10đ</span>
+                </div>
+                <div class="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded border border-slate-200/80">
+                  <strong>Rubric:</strong> <span id="rubric_c2_3"></span>
+                </div>
+                <input type="range" id="c2_sub3" min="0" max="10" step="1" value="0" oninput="onScoreSliderChange('c2_3')" class="w-full">
+                <p id="reason_c2_3" class="text-[11px] text-slate-600 italic"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- TIÊU CHÍ 3: HIỆU QUẢ THIẾT THỰC & RÀNG BUỘC MINH CHỨNG (Tối đa 35 điểm) -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-emerald-50 px-4 py-3 border-b border-emerald-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                <div>
+                  <h4 class="font-bold text-slate-900 text-xs sm:text-sm uppercase">Tiêu Chí 3: Hiệu Quả Thiết Thực & Minh Chứng Bản Word</h4>
+                  <p class="text-[11px] text-slate-500">Tối đa 35 điểm — Đối chiếu số liệu trước/sau, hình ảnh minh chứng & đường link/mã QR</p>
+                </div>
+              </div>
+              <div class="text-right flex items-baseline gap-1">
+                <span id="scoreDisplayC3" class="text-xl font-black text-emerald-700 font-mono">0</span>
+                <span class="text-xs text-slate-500 font-semibold">/35 đ</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 space-y-3 text-xs">
+              <!-- 3.1 -->
+              <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-slate-800">3.1. Hiệu quả kinh tế / cải cách công vụ (Tối đa 12đ)</span>
+                  <span class="font-bold font-mono text-emerald-700 text-sm"><span id="val_c3_1">0</span>/12đ</span>
+                </div>
+                <div class="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded border border-slate-200/80">
+                  <strong>Rubric:</strong> <span id="rubric_c3_1"></span>
+                </div>
+                <input type="range" id="c3_sub1" min="0" max="12" step="1" value="0" oninput="onScoreSliderChange('c3_1')" class="w-full">
+                <p id="reason_c3_1" class="text-[11px] text-slate-600 italic"></p>
+              </div>
+
+              <!-- 3.2 -->
+              <div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-slate-800">3.2. Hiệu quả xã hội / quản lý hành chính (Tối đa 10đ)</span>
+                  <span class="font-bold font-mono text-emerald-700 text-sm"><span id="val_c3_2">0</span>/10đ</span>
+                </div>
+                <div class="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded border border-slate-200/80">
+                  <strong>Rubric:</strong> <span id="rubric_c3_2"></span>
+                </div>
+                <input type="range" id="c3_sub2" min="0" max="10" step="1" value="0" oninput="onScoreSliderChange('c3_2')" class="w-full">
+                <p id="reason_c3_2" class="text-[11px] text-slate-600 italic"></p>
+              </div>
+
+              <!-- 3.3 MINH CHỨNG ĐIỆN TỬ TRONG BẢN WORD -->
+              <div class="p-3 rounded-lg border-2 border-amber-300 bg-amber-50/80 space-y-2">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-amber-950">3.3. Hệ thống minh chứng điện tử trong bản Word: Số liệu đối chiếu, Hình ảnh & Đường link/Mã QR (Tối đa 13đ)</span>
+                  <span class="font-bold font-mono text-amber-900 text-sm"><span id="val_c3_3">0</span>/13đ</span>
+                </div>
+                <div class="text-[11px] text-amber-950/80 bg-white/90 px-2.5 py-1.5 rounded border border-amber-200">
+                  <strong>Rubric:</strong> <span id="rubric_c3_3"></span>
+                </div>
+                <input type="range" id="c3_sub3" min="0" max="13" step="1" value="0" oninput="onScoreSliderChange('c3_3')" class="w-full accent-amber-600">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px]">
+                  <div id="proofTagNumbers" class="px-2 py-1 rounded bg-white border border-amber-200 flex items-center justify-between">
+                    <span>Số liệu thực tế:</span>
+                    <strong class="text-slate-600 font-mono">Chưa có</strong>
+                  </div>
+                  <div id="proofTagImages" class="px-2 py-1 rounded bg-white border border-amber-200 flex items-center justify-between">
+                    <span>Hình ảnh minh chứng:</span>
+                    <strong class="text-slate-600 font-mono">Chưa có</strong>
+                  </div>
+                  <div id="proofTagLinks" class="px-2 py-1 rounded bg-white border border-amber-200 flex items-center justify-between">
+                    <span>Đường link minh chứng:</span>
+                    <strong class="text-slate-600 font-mono">Chưa có</strong>
+                  </div>
+                </div>
+
+                <div class="p-2 bg-white rounded border border-amber-200 flex items-center justify-between">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="chkEvidenceVerified" onchange="toggleEvidenceVerified(this.checked)" class="rounded text-amber-600 focus:ring-amber-500">
+                    <span class="font-semibold text-[11px] text-slate-800">
+                      Người đánh giá xác nhận: Đã kiểm tra trực tiếp hình ảnh, bảng biểu hoặc đường link minh chứng trong bản Word là xác thực, rõ ràng
+                    </span>
+                  </label>
+                  <span id="badgeEvidenceVerified" class="text-[10px] px-2 py-0.5 rounded font-bold bg-slate-100 text-slate-600">Chưa kiểm chứng</span>
+                </div>
+                <p id="reason_c3_3" class="text-[11px] text-amber-900 italic"></p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- CARD 3: CHẾ ĐỘ 2 - ĐẶC CÁCH ĐỀ TÀI NCKH -->
+        <div id="panelSpecialScoring" class="hidden bg-white rounded-xl shadow-sm border-2 border-purple-400 p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-purple-100 pb-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-purple-900 uppercase flex items-center gap-2">
+                <i class="fa-solid fa-certificate text-purple-600"></i>
+                Thẩm Định Đặc Cách Đề Tài Nghiên Cứu Khoa Học
+              </h3>
+              <p class="text-[11px] text-purple-700">Quy định tại Khoản 2 Điều 1 Quyết định 116/2026/QĐ-UBND</p>
+            </div>
+            <span class="px-2.5 py-1 text-[11px] font-bold rounded bg-purple-600 text-white">Đặc cách NCKH</span>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-purple-200 bg-purple-50/40 cursor-pointer">
+              <input type="checkbox" id="specCond1" onchange="evaluateSpecialMode()" class="mt-0.5 rounded text-purple-600">
+              <div class="flex-1">
+                <strong class="text-purple-950">1. Đã được nghiệm thu đạt từ mức "Đạt" trở lên theo Luật KH&CN:</strong>
+                <p class="text-slate-600 mt-0.5">Có Quyết định thành lập Hội đồng và Biên bản nghiệm thu đạt chuẩn.</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-purple-200 bg-purple-50/40 cursor-pointer">
+              <input type="checkbox" id="specCond2" onchange="evaluateSpecialMode()" class="mt-0.5 rounded text-purple-600">
+              <div class="flex-1">
+                <strong class="text-purple-950">2. Đã được đưa vào áp dụng thực tiễn mang lại hiệu quả rõ rệt:</strong>
+                <p class="text-slate-600 mt-0.5">Có báo cáo kết quả triển khai ứng dụng vào thực tế tại cơ quan, đơn vị.</p>
+              </div>
+            </label>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Căn cứ văn bản nghiệm thu / Số quyết định phê duyệt:</label>
+              <textarea id="specNotesInput" rows="2" placeholder="Ví dụ: Quyết định nghiệm thu số 128/QĐ-SKHCN ngày 15/04/2026..."
+                class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-xs"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- TỔNG KẾT ĐIỂM, XẾP LOẠI & XUẤT BÁO CÁO -->
+        <div class="bg-white rounded-xl shadow border border-slate-200 p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-4 text-center sm:text-left">
+              <div class="w-16 h-16 rounded-2xl bg-gov-700 text-white flex flex-col items-center justify-center shadow">
+                <span id="finalScoreDisplay" class="text-2xl font-black font-mono">0</span>
+                <span class="text-[9px] uppercase tracking-wider text-blue-200 font-bold">Điểm</span>
+              </div>
+              <div>
+                <span class="text-xs text-slate-500 font-medium">Kết luận xếp loại đề xuất:</span>
+                <div class="mt-0.5">
+                  <span id="finalRankBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">
+                    CHƯA ĐÁNH GIÁ
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-2 w-full sm:w-auto">
+              <button type="button" id="btnSubmitSheet" onclick="submitScoreToGoogleSheet()" class="flex-1 sm:flex-none px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-lg shadow transition flex items-center justify-center gap-2" title="Gửi trực tiếp điểm và nhận xét lên Google Sheets của Hội đồng">
+                <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                <span>Gửi về Google Sheets</span>
+              </button>
+              <button type="button" onclick="copyExcelRowForSummarySheet()" class="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-lg shadow transition flex items-center justify-center gap-2" title="Sao chép 1 dòng chuẩn cột B→W để dán trực tiếp (Ctrl+V) vào sheet Bang_Cham_Nhieu_SK">
+                <i class="fa-solid fa-file-excel text-emerald-200 text-sm"></i>
+                <span>Copy dòng Excel</span>
+              </button>
+              <button type="button" onclick="exportEvaluationToWordDoc()" class="flex-1 sm:flex-none px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs rounded-lg shadow transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-word text-blue-200 text-sm"></i>
+                <span>Xuất File Word (.doc)</span>
+              </button>
+              <button type="button" onclick="openPrintPreview()" class="flex-1 sm:flex-none px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-lg shadow transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-print"></i>
+                <span>Xem & In (A4)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thông báo trạng thái đồng bộ Google Sheets -->
+          <div id="sheetSubmitStatus" class="hidden mt-3 text-xs px-3 py-2 rounded-lg border font-medium"></div>
+
+          <div class="mt-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-pen-fancy text-gov-700"></i>
+                Phiếu Đánh Giá, Thẩm Định Chi Tiết (Ghi Rõ Lý Do Trừ Điểm & Dẫn Chứng Cụ Thể):
+              </label>
+              <button type="button" onclick="generateDetailedRemarks()" class="text-[11px] text-blue-700 hover:underline font-semibold flex items-center gap-1">
+                <i class="fa-solid fa-arrows-rotate"></i> Sinh lại nhận xét
+              </button>
+            </div>
+            <textarea id="councilRemarksBox" rows="8" placeholder="Phiếu đánh giá chi tiết ghi nhận điểm đạt, điểm bị trừ, lý do trừ điểm và dẫn chứng cụ thể từ hồ sơ..."
+              class="w-full text-xs p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none leading-relaxed custom-scroll" style="font-family: 'Times New Roman', Times, serif; font-size: 13px;"></textarea>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- MẪU IN PHIẾU ĐÁNH GIÁ CHUẨN THỂ THỨC A4 (FONT TIMES NEW ROMAN, UNICODE) -->
+  <div id="printContainer" class="hidden print:block bg-white text-black p-8 max-w-4xl mx-auto" style="font-family: 'Times New Roman', Times, serif; font-size: 13pt; line-height: 1.35;">
+    <div class="flex justify-between items-start text-center mb-5">
+      <div class="text-xs uppercase">
+        <p class="font-bold" id="printUnitName">HỘI ĐỒNG SKKN PHƯỜNG HAI BÀ TRƯNG</p>
+        <p class="font-bold underline decoration-1">TỔ THẨM ĐỊNH CHUYÊN MÔN</p>
+      </div>
+      <div class="text-xs text-center">
+        <p class="font-bold uppercase">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+        <p class="font-bold">Độc lập - Tự do - Hạnh phúc</p>
+        <p class="text-[11px] italic mt-0.5" id="printDateString">Hà Nội, ngày ... tháng ... năm 20...</p>
+      </div>
+    </div>
+
+    <div class="text-center my-6">
+      <h2 class="text-base font-bold uppercase tracking-wider" id="printFormTitle">PHIẾU ĐÁNH GIÁ, THẨM ĐỊNH SÁNG KIẾN PHƯỜNG HAI BÀ TRƯNG</h2>
+      <p class="text-xs italic mt-0.5">Áp dụng theo Quyết định số 16/2023/QĐ-UBND và Quyết định số 116/2026/QĐ-UBND của UBND TP Hà Nội</p>
+    </div>
+
+    <div class="mb-5 text-xs space-y-1.5 border-b pb-3">
+      <p><strong>1. Tên sáng kiến / đề tài:</strong> <span id="pTitle" class="italic font-bold">...</span></p>
+      <p><strong>2. Tác giả chính (Chủ nhiệm):</strong> <span id="pAuthor">...</span></p>
+      <p><strong>3. Đơn vị công tác:</strong> <span id="pDepartment">...</span></p>
+      <p><strong>4. Thời gian áp dụng:</strong> <span id="pApplyDate">Đã áp dụng theo hồ sơ</span></p>
+      <p><strong>5. Kết quả đối soát trùng lặp:</strong> <span id="pDuplicateResult">Chưa đối soát</span></p>
+    </div>
+
+    <div id="printTableStandard" class="mb-5 text-xs">
+      <table class="w-full border-collapse border border-slate-700">
+        <thead>
+          <tr class="bg-slate-200 text-center font-bold">
+            <th class="border border-slate-700 p-2 w-10">TT</th>
+            <th class="border border-slate-700 p-2 text-left">Nội Dung Tiêu Chí Đánh Giá</th>
+            <th class="border border-slate-700 p-2 w-20">Điểm Tối Đa</th>
+            <th class="border border-slate-700 p-2 w-20">Điểm Đạt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="border border-slate-700 p-2 font-bold text-center">I</td>
+            <td class="border border-slate-700 p-2 font-bold">Tiêu chí 1: Tính mới và tính sáng tạo</td>
+            <td class="border border-slate-700 p-2 text-center font-bold">35</td>
+            <td class="border border-slate-700 p-2 text-center font-bold" id="pScoreC1">0</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-700 p-1.5 text-center">1</td>
+            <td class="border border-slate-700 p-1.5">Không trùng lặp với nội dung giải pháp trong đơn nộp trước</td>
+            <td class="border border-slate-700 p-1.5 text-center">10</td>
+            <td class="border border-slate-700 p-1.5 text-center" id="pScoreC1_1">0</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-700 p-1.5 text-center">2</td>
+            <td class="border border-slate-700 p-1.5">Chưa bộc lộ công khai trong văn bản, tài liệu kỹ thuật có thể làm theo ngay</td>
+            <td class="border border-slate-700 p-1.5 text-center">10</td>
+            <td class="border border-slate-700 p-1.5 text-center" id="pScoreC1_2">0</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-700 p-1.5 text-center">3</td>
+            <td class="border border-slate-700 p-1.5">Không trùng với giải pháp người khác; có tính sáng tạo tự nghiên cứu</td>
+            <td class="border border-slate-700 p-1.5 text-center">8</td>
+            <td class="border border-slate-700 p-1.5 text-center" id="pScoreC1_3">0</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-700 p-1.5 text-center">4</td>
+            <td class="border border-slate-700 p-1.5">Vượt lên tiêu chuẩn, quy trình, quy phạm bắt buộc thông thường</td>
+            <td class="border border-slate-700 p-1.5 text-center">7</td>
+            <td class="border border-slate-700 p-1.5 text-center" id="pScoreC1_4">0</td>
+          </tr>
+
+          <tr>
+            <td class="border border-slate-700 p-2 font-bold text-center">II</td>
+            <td class="border border-slate-700 p-2 font-bold">Tiêu chí 2: Khả năng áp dụng và nhân rộng</td>
+            <td class="border border-slate-700 p-2 text-center font-bold">30</td>
+            <td class="border border-slate-700 p-2 text-center font-bold" id="pScoreC2">0</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-700 p-1.5 text-center">1</td>
+            <td class="border border-slate-700 p-1.5">Đã áp dụng hoặc áp dụng thử nghiệm có kết quả thực tế</td>
+            <td class="border border-slate-700 p-1.5 text-center">12</td>
+            <td class="border border-slate-700 p-1.5 text-center" id="pScoreC2_1">0</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-700 p-1.5 text-center">2</td>
+            <td class="border border-slate-700 p-1.5">Phù hợp chức năng, nhiệm vụ và điều kiện công tác tại cơ quan</td>
+            <td class="border border-slate-700 p-1.5 text-center">8</td>
+            <td class="border border-slate-700 p-1.5 text-center" id="pScoreC2_2">0</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-700 p-1.5 text-center">3</td>
+            <td class="border border-slate-700 p-1.5">Khả năng chuyển giao, phổ biến hoặc nhân rộng sang các bộ phận khác</td>
+            <td class="border border-slate-700 p-1.5 text-center">10</td>
+            <td class="border border-slate-700 p-1.5 text-center" id="pScoreC2_3">0</td>
+          </tr>
+
+          <tr>
+            <td class="border border-slate-700 p-2 font-bold text-center">III</td>
+            <td class="border border-slate-700 p-2 font-bold">Tiêu chí 3: Hiệu quả mang lại & Minh chứng bản Word</td>
+            <td class="border border-slate-700 p-2 text-center font-bold">35</td>
+            <td class="border border-slate-700 p-2 text-center font-bold" id="pScoreC3">0</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-700 p-1.5 text-center">1</td>
+            <td class="border border-slate-700 p-1.5">Hiệu quả kinh tế / cải cách công vụ (năng suất, thời gian, kinh phí)</td>
+            <td class="border border-slate-700 p-1.5 text-center">12</td>
+            <td class="border border-slate-700 p-1.5 text-center" id="pScoreC3_1">0</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-700 p-1.5 text-center">2</td>
+            <td class="border border-slate-700 p-1.5">Hiệu quả xã hội / quản lý hành chính (sự hài lòng, văn hóa công sở, số hóa)</td>
+            <td class="border border-slate-700 p-1.5 text-center">10</td>
+            <td class="border border-slate-700 p-1.5 text-center" id="pScoreC3_2">0</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-700 p-1.5 text-center font-bold">3</td>
+            <td class="border border-slate-700 p-1.5 font-bold">Hệ thống minh chứng điện tử trong bản Word: Số liệu đối chiếu, Hình ảnh & Đường link/Mã QR</td>
+            <td class="border border-slate-700 p-1.5 text-center font-bold">13</td>
+            <td class="border border-slate-700 p-1.5 text-center font-bold" id="pScoreC3_3">0</td>
+          </tr>
+
+          <tr class="bg-slate-100 font-bold">
+            <td colspan="2" class="border border-slate-700 p-2 text-center uppercase">Tổng Điểm Thẩm Định (I + II + III)</td>
+            <td class="border border-slate-700 p-2 text-center">100</td>
+            <td class="border border-slate-700 p-2 text-center text-sm font-black" id="pTotalScore">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mb-6 text-xs space-y-2">
+      <p><strong>Xếp loại đề xuất:</strong> <span id="pGradeRank" class="font-bold uppercase text-sm underline">CHƯA ĐÁNH GIÁ</span></p>
+      <p><strong>Nội dung đánh giá, thẩm định chi tiết (lý do trừ điểm & dẫn chứng cụ thể):</strong></p>
+      <div id="pRemarksContent" class="p-3 border border-slate-700 rounded min-h-[60px] leading-relaxed whitespace-pre-wrap" style="font-family: 'Times New Roman', Times, serif;"></div>
+    </div>
+
+    <div class="text-center text-xs mt-10">
+      <p class="italic text-[11px]" id="printSignDate">Hà Nội, ngày .... tháng .... năm 20...</p>
+      <p class="font-bold uppercase">NGƯỜI ĐÁNH GIÁ</p>
+      <p class="italic text-[11px]">(Ký và ghi rõ họ tên)</p>
+      <div class="h-16"></div>
+      <p class="font-bold" id="printEvaluatorName"></p>
+    </div>
+
+    <div class="mt-6 text-center no-print">
+      <button type="button" onclick="window.print()" class="px-5 py-2 bg-blue-700 text-white font-bold rounded shadow mr-2">In Phiếu (Print)</button>
+      <button type="button" onclick="closePrintPreview()" class="px-5 py-2 bg-slate-600 text-white font-bold rounded shadow">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DÁN ĐƯỜNG LINK WEB APP CỦA GOOGLE APPS SCRIPT VÀO DÒNG DƯỚI ĐÂY
+    // =========================================================================
+    const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxrr5UhaRAFfLZOEZbPkREEh2YJ013STQSige7H7Y638MiVzITiAGe24WkDxVyXafPZDw/exec";
+
+    let deferredPwaPrompt = null;
+
+    const DUPLICATE_API_CONFIG = {
+      tavilyApiKey: "",
+      googleApiKey: "",
+      googleCx: ""
+    };
+
+    let currentMode = 'standard';
+    let duplicateStatus = 'unchecked';
+    let embeddedDocxImageCount = 0;
+    let extractedEvidenceList = [];
+    let missingEvidenceList = [];
+    let riskAlertsList = [];
+    let proofSummary = { numbers: 0, images: 0, links: 0, hasBeforeAfter: false };
+
+    const CRITERIA_CONFIG = {
+      c1_1: {
+        max: 10,
+        name: "Không trùng lặp với giải pháp đã nộp trước",
+        rubric: "9–10đ: Nêu rõ khác biệt về cách làm/quy trình so với giải pháp trước & có đối soát; 6–8đ: Có nêu điểm mới nhưng đối chiếu còn khái quát; 1–5đ: Mơ hồ, dễ trùng hướng giải quyết; 0đ: Trùng lặp hoặc không có cơ sở khác biệt."
+      },
+      c1_2: {
+        max: 10,
+        name: "Chưa bộc lộ công khai đến mức làm theo ngay",
+        rubric: "9–10đ: Giải pháp vận hành nội bộ/thí điểm, có cơ chế hoặc mô hình thao tác riêng chưa phổ biến rộng; 6–8đ: Có yếu tố thực hành nội bộ nhưng chưa nêu rõ ranh giới công khai; 1–5đ: Dựa nhiều vào công cụ/mẫu có sẵn; 0đ: Đã công khai chi tiết làm theo được ngay."
+      },
+      c1_3: {
+        max: 8,
+        name: "Tính tự nghiên cứu, không sao chép nguyên xi",
+        rubric: "7–8đ: Thể hiện rõ cấu phần do tác giả tự thiết kế/cải tiến gắn với bài toán thực tế; 4–6đ: Có cải tiến nhưng phần tự làm chưa tách bạch rõ với quy trình/mẫu có sẵn; 1–3đ: Ít dấu ấn tự nghiên cứu; 0đ: Sao chép nguyên xi."
+      },
+      c1_4: {
+        max: 7,
+        name: "Vượt lên quy trình, quy chuẩn bắt buộc thông thường",
+        rubric: "6–7đ: Cải tiến cách thức/quy trình vượt mức yêu cầu bắt buộc thông thường; 3–5đ: Có nâng chất lượng nhưng phần lớn vẫn nằm trong khung công việc thường nhật; 1–2đ: Ít vượt trội; 0đ: Chỉ thực hiện đúng quy định thường lệ."
+      },
+      c2_1: {
+        max: 12,
+        name: "Đã áp dụng hoặc áp dụng thử nghiệm có kết quả",
+        rubric: "10–12đ: Có thời điểm áp dụng rõ ràng, phạm vi/đối tượng cụ thể và kết quả vận hành thực tế; 6–9đ: Đã áp dụng/thử nghiệm nhưng thời gian hoặc phạm vi chưa đầy đủ; 1–5đ: Mới ở bước ý tưởng/khởi đầu; 0đ: Chưa áp dụng."
+      },
+      c2_2: {
+        max: 8,
+        name: "Phù hợp chức năng nhiệm vụ, điều kiện thực tế",
+        rubric: "7–8đ: Khớp chặt chức năng nhiệm vụ, nhân lực, thiết bị và điều kiện thực tế của đơn vị; 4–6đ: Tương đối phù hợp nhưng còn vướng mắc về nguồn lực/quy trình; 1–3đ: Khó vận hành đồng bộ; 0đ: Không phù hợp."
+      },
+      c2_3: {
+        max: 10,
+        name: "Khả năng chuyển giao, phổ biến nhân rộng",
+        rubric: "8–10đ: Có quy trình/cách làm rõ ràng, chi phí thấp, dễ chuyển giao cho các đơn vị/bộ phận tương đương; 5–7đ: Có khả năng nhân rộng nhưng thiếu tài liệu chuẩn hóa hoặc phụ thuộc kỹ năng riêng; 1–4đ: Khó nhân rộng; 0đ: Không thể nhân rộng."
+      },
+      c3_1: {
+        max: 12,
+        name: "Hiệu quả kinh tế / cải cách công vụ",
+        rubric: "10–12đ: Có số liệu định lượng cụ thể (thời gian, chi phí, năng suất, tỷ lệ xử lý) kèm so sánh trước/sau; 6–9đ: Có số liệu nhưng thiếu đối chiếu trước/sau hoặc chưa bao quát; 1–5đ: Chỉ nói định tính; 0đ: Không có hiệu quả công vụ/kinh tế."
+      },
+      c3_2: {
+        max: 10,
+        name: "Hiệu quả xã hội / quản lý hành chính",
+        rubric: "8–10đ: Thể hiện rõ tác động tích cực đến người dân/tổ chức, kỷ cương hành chính, chuyển đổi số có dẫn chứng; 5–7đ: Có nêu lợi ích xã hội/quản lý nhưng thiếu chỉ dấu kiểm chứng; 1–4đ: Tác động mờ nhạt; 0đ: Không có hiệu quả."
+      },
+      c3_3: {
+        max: 13,
+        name: "Hệ thống minh chứng điện tử trong bản Word: Số liệu đối chiếu, Hình ảnh & Đường link/Mã QR",
+        rubric: "11–13đ: Có đủ số liệu đối chiếu trước/sau áp dụng, hình ảnh/biểu đồ minh họa rõ ràng và đường link/mã QR (hoặc tài liệu dẫn chứng cụ thể); 7–10đ: Có từ 2 nhóm minh chứng trở lên trong bản Word nhưng còn thiếu đối chiếu trước/sau hoặc thiếu hình ảnh/link; 4–6đ: Chỉ có 1 nhóm minh chứng rời rạc; 0–3đ: Bản Word chỉ mô tả định tính, không có minh chứng kiểm chứng."
+      }
+    };
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const btn = document.getElementById('btnInstallPWA');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function installPwaApp() {
+      if (!deferredPwaPrompt) return;
+      deferredPwaPrompt.prompt();
+      await deferredPwaPrompt.userChoice;
+      deferredPwaPrompt = null;
+      const btn = document.getElementById('btnInstallPWA');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    function saveEvaluatorName() {
+      try {
+        const val = document.getElementById('infoEvaluatorName').value.trim();
+        localStorage.setItem('skkn_hbt_evaluator_2026', val);
+      } catch (_) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedEval = localStorage.getItem('skkn_hbt_evaluator_2026');
+        if (savedEval) {
+          document.getElementById('infoEvaluatorName').value = savedEval;
+        }
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('infoEvalDate').value = today;
+        const sixMonthsAgo = new Date();
+        sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
+        document.getElementById('infoApplyDate').value = sixMonthsAgo.toISOString().split('T')[0];
+
+        setupDragAndDropUpload();
+        renderRubricDescriptions();
+        updateDocCount();
+        updateAllSliderDisplays();
+        updateDuplicateStatusUI();
+        recalculateMatrix();
+      } catch (e) {
+        console.warn("Lỗi khởi tạo giao diện:", e);
+      }
+    });
+
+    function setupDragAndDropUpload() {
+      const dropZone = document.getElementById('uploadDropZone');
+      if (!dropZone) return;
+
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('border-blue-600', 'bg-blue-50/40');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('border-blue-600', 'bg-blue-50/40');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          processUploadedFile(files[0]);
+        }
+      });
+    }
+
+    function renderRubricDescriptions() {
+      Object.keys(CRITERIA_CONFIG).forEach(key => {
+        const el = document.getElementById(`rubric_${key}`);
+        if (el) el.innerText = CRITERIA_CONFIG[key].rubric;
+      });
+    }
+
+    function setAssessmentMode(mode) {
+      currentMode = mode;
+      const tabStandard = document.getElementById('btnTabStandard');
+      const tabSpecial = document.getElementById('btnTabSpecial');
+      const panelStandard = document.getElementById('panelStandardScoring');
+      const panelSpecial = document.getElementById('panelSpecialScoring');
+
+      if (mode === 'standard') {
+        tabStandard.className = "cursor-pointer border-2 border-gov-700 bg-blue-50/70 p-3.5 rounded-xl flex items-start gap-3 transition shadow-sm";
+        tabSpecial.className = "cursor-pointer border-2 border-transparent bg-white hover:border-slate-300 p-3.5 rounded-xl flex items-start gap-3 transition shadow-sm";
+        panelStandard.classList.remove('hidden');
+        panelSpecial.classList.add('hidden');
+        recalculateMatrix();
+      } else {
+        tabSpecial.className = "cursor-pointer border-2 border-purple-700 bg-purple-50/70 p-3.5 rounded-xl flex items-start gap-3 transition shadow-sm";
+        tabStandard.className = "cursor-pointer border-2 border-transparent bg-white hover:border-slate-300 p-3.5 rounded-xl flex items-start gap-3 transition shadow-sm";
+        panelStandard.classList.add('hidden');
+        panelSpecial.classList.remove('hidden');
+        evaluateSpecialMode();
+      }
+    }
+
+    // =========================================================================
+    // BỘ ĐỌC FILE WORD (.DOCX / .DOC / .TXT) CHỐNG TREO & ĐỌC ĐA LỚP
+    // =========================================================================
+    function readFileAsArrayBufferSafe(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error("Không đọc được dữ liệu tệp."));
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    async function inflateDeflateRaw(compData) {
+      if (typeof DecompressionStream === 'undefined') return "";
+      try {
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        const readPromise = new Response(ds.readable).arrayBuffer();
+        const writePromise = writer.write(compData).then(() => writer.close());
+        const [buf] = await Promise.all([readPromise, writePromise]);
+        return new TextDecoder('utf-8', { fatal: false }).decode(buf);
+      } catch (_) {
+        return "";
+      }
+    }
+
+    async function extractDocxPackageInfo(arrayBuffer) {
+      try {
+        const bytes = new Uint8Array(arrayBuffer);
+        const view = new DataView(arrayBuffer);
+
+        let eocdOffset = -1;
+        const minOffset = Math.max(0, bytes.length - 65557);
+        for (let i = bytes.length - 22; i >= minOffset; i--) {
+          if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) {
+            eocdOffset = i;
+            break;
+          }
+        }
+
+        if (eocdOffset === -1) {
+          return { text: "", imageCount: 0, hyperlinks: [] };
+        }
+
+        const cdOffset = view.getUint32(eocdOffset + 16, true);
+        const cdEntries = view.getUint16(eocdOffset + 8, true);
+
+        let cur = cdOffset;
+        const xmlParts = [];
+        let imageCount = 0;
+        const hyperlinks = [];
+
+        for (let i = 0; i < cdEntries && cur < eocdOffset; i++) {
+          if (cur + 46 > bytes.length || view.getUint32(cur, true) !== 0x02014b50) break;
+
+          const compMethod = view.getUint16(cur + 10, true);
+          const compSize = view.getUint32(cur + 20, true);
+          const nameLen = view.getUint16(cur + 28, true);
+          const extraLen = view.getUint16(cur + 30, true);
+          const commentLen = view.getUint16(cur + 32, true);
+          const localHeaderOffset = view.getUint32(cur + 42, true);
+
+          const nameBytes = bytes.subarray(cur + 46, cur + 46 + nameLen);
+          const fileName = new TextDecoder('utf-8', { fatal: false }).decode(nameBytes);
+
+          if (/^word\/media\/.+\.(png|jpg|jpeg|gif|bmp|webp|emf|wmf)$/i.test(fileName)) {
+            imageCount++;
+          }
+
+          const isDocXml = /^word\/(document|header\d*|footer\d*|endnotes|footnotes)\.xml$/i.test(fileName);
+          const isRelsXml = /^word\/_rels\/document\.xml\.rels$/i.test(fileName);
+
+          if ((isDocXml || isRelsXml) && localHeaderOffset + 30 <= bytes.length && view.getUint32(localHeaderOffset, true) === 0x04034b50) {
+            const localNameLen = view.getUint16(localHeaderOffset + 26, true);
+            const localExtraLen = view.getUint16(localHeaderOffset + 28, true);
+            const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
+            const dataEnd = Math.min(bytes.length, dataStart + compSize);
+            const compData = bytes.subarray(dataStart, dataEnd);
+
+            let xmlContent = "";
+            if (compMethod === 0) {
+              xmlContent = new TextDecoder('utf-8', { fatal: false }).decode(compData);
+            } else if (compMethod === 8) {
+              xmlContent = await inflateDeflateRaw(compData);
+            }
+
+            if (xmlContent) {
+              if (isDocXml) {
+                const parsed = parseWordXml(xmlContent);
+                if (parsed) xmlParts.push(parsed);
+              } else if (isRelsXml) {
+                const urlMatches = xmlContent.match(/Target="(https?:\/\/[^"]+)"/gi) || [];
+                urlMatches.forEach(m => {
+                  const u = m.replace(/^Target="/i, '').replace(/"$/, '');
+                  if (!/schemas\.openxmlformats\.org|schemas\.microsoft\.com|purl\.org/i.test(u)) {
+                    hyperlinks.push(u);
+                  }
+                });
+              }
+            }
+          }
+
+          cur += 46 + nameLen + extraLen + commentLen;
+        }
+
+        return {
+          text: xmlParts.join("\n\n"),
+          imageCount: imageCount,
+          hyperlinks: [...new Set(hyperlinks)]
+        };
+      } catch (e) {
+        console.warn("Bỏ qua lỗi giải nén gói .docx:", e);
+        return { text: "", imageCount: 0, hyperlinks: [] };
+      }
+    }
+
+    function parseWordXml(xmlStr) {
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlStr, "application/xml");
+        const parserError = doc.getElementsByTagName("parsererror");
+        if (parserError && parserError.length > 0) {
+          return fallbackStripXmlTags(xmlStr);
+        }
+
+        const paragraphs = doc.getElementsByTagNameNS("*", "p");
+        const textLines = [];
+
+        for (let i = 0; i < paragraphs.length; i++) {
+          const p = paragraphs[i];
+          let pText = "";
+          const textNodes = p.getElementsByTagNameNS("*", "t");
+          for (let j = 0; j < textNodes.length; j++) {
+            pText += textNodes[j].textContent || "";
+          }
+          if (pText.trim()) {
+            textLines.push(pText.trim());
+          }
+        }
+        return textLines.join("\n\n");
+      } catch (e) {
+        return fallbackStripXmlTags(xmlStr);
+      }
+    }
+
+    function fallbackStripXmlTags(xmlStr) {
+      return xmlStr
+        .replace(/<\/w:p>/gi, "\n\n")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function extractDocBinaryText(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const utf16Chunks = [];
+      let currentWord = [];
+
+      for (let i = 0; i < bytes.length - 1; i += 2) {
+        const charCode = bytes[i] | (bytes[i + 1] << 8);
+        const isPrintable = (
+          charCode === 10 || charCode === 13 ||
+          (charCode >= 32 && charCode <= 126) ||
+          (charCode >= 0x00C0 && charCode <= 0x024F) ||
+          (charCode >= 0x1EA0 && charCode <= 0x1EF9)
+        );
+        if (isPrintable) {
+          currentWord.push(String.fromCharCode(charCode));
+        } else {
+          if (currentWord.length >= 2) {
+            utf16Chunks.push(currentWord.join(''));
+          }
+          currentWord = [];
+        }
+      }
+      if (currentWord.length >= 2) utf16Chunks.push(currentWord.join(''));
+
+      const utf16Text = utf16Chunks.join(' ')
+        .replace(/[\r\n]+/g, '\n')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
+
+      if (utf16Text.length >= 40) {
+        return utf16Text;
+      }
+
+      const utf8Text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+      return utf8Text
+        .replace(/[^\x09\x0A\x0D\x20-\x7E\u00C0-\u024F\u1EA0-\u1EF9]/g, ' ')
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function handleDocumentUpload(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      processUploadedFile(file).finally(() => {
+        if (event && event.target) {
+          event.target.value = '';
+        }
+      });
+    }
+
+    async function processUploadedFile(file) {
+      const badge = document.getElementById('fileStatusBadge');
+      badge.classList.remove('hidden');
+      badge.innerText = `Đang xử lý: ${file.name}...`;
+      badge.className = "text-[10px] px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800 border border-amber-300";
+
+      embeddedDocxImageCount = 0;
+
+      try {
+        let extractedText = "";
+        let extractedHyperlinks = [];
+        const fileNameLower = (file.name || "").toLowerCase();
+        const isDocx = fileNameLower.endsWith('.docx') || (file.type && file.type.includes('wordprocessingml'));
+        const isDoc = fileNameLower.endsWith('.doc') || file.type === 'application/msword';
+        const isTxt = fileNameLower.endsWith('.txt') || (file.type && file.type.startsWith('text/'));
+
+        if (isDocx) {
+          const arrayBuffer = await readFileAsArrayBufferSafe(file);
+
+          if (window.mammoth && typeof window.mammoth.extractRawText === 'function') {
+            try {
+              const mRes = await window.mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+              if (mRes && mRes.value && mRes.value.trim().length > 0) {
+                extractedText = mRes.value.trim();
+              }
+            } catch (_) {}
+          }
+
+          const pkgInfo = await extractDocxPackageInfo(arrayBuffer);
+          embeddedDocxImageCount = pkgInfo.imageCount || 0;
+          extractedHyperlinks = pkgInfo.hyperlinks || [];
+
+          if (!extractedText && pkgInfo.text) {
+            extractedText = pkgInfo.text.trim();
+          }
+
+          if (!extractedText) {
+            extractedText = extractDocBinaryText(arrayBuffer);
+          }
+
+          if (extractedHyperlinks.length > 0) {
+            const missingLinks = extractedHyperlinks.filter(u => !extractedText.includes(u));
+            if (missingLinks.length > 0) {
+              extractedText += "\n\n[Đường link đính kèm trong file Word]:\n" + missingLinks.join("\n");
+            }
+          }
+        } else if (isDoc) {
+          const arrayBuffer = await readFileAsArrayBufferSafe(file);
+          if (window.mammoth && typeof window.mammoth.extractRawText === 'function') {
+            try {
+              const mRes = await window.mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+              if (mRes && mRes.value && mRes.value.trim().length > 15) {
+                extractedText = mRes.value.trim();
+              }
+            } catch (_) {}
+          }
+          if (!extractedText) {
+            extractedText = extractDocBinaryText(arrayBuffer);
+          }
+        } else if (isTxt) {
+          extractedText = await file.text();
+        } else {
+          const arrayBuffer = await readFileAsArrayBufferSafe(file);
+          const pkgInfo = await extractDocxPackageInfo(arrayBuffer);
+          embeddedDocxImageCount = pkgInfo.imageCount || 0;
+          extractedText = pkgInfo.text || extractDocBinaryText(arrayBuffer);
+        }
+
+        if (!extractedText || extractedText.trim().length < 5) {
+          throw new Error("Không trích xuất được văn bản từ tệp này (có thể là file ảnh scan). Bạn có thể mở file trong Word, nhấn Ctrl+A rồi Ctrl+C và bấm 'Dán từ bộ nhớ tạm'.");
+        }
+
+        document.getElementById('docContentArea').value = extractedText.trim();
+        const imgNote = embeddedDocxImageCount > 0 ? ` • ${embeddedDocxImageCount} ảnh` : "";
+        badge.innerText = `${file.name} (${(file.size / 1024).toFixed(1)} KB${imgNote})`;
+        badge.className = "text-[10px] px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+
+        updateDocCount();
+        await runAutomatedAssessment(file.name);
+
+      } catch (err) {
+        alert("Không thể đọc tệp: " + (err && err.message ? err.message : "Lỗi không xác định"));
+        badge.innerText = "Lỗi đọc tệp";
+        badge.className = "text-[10px] px-2 py-0.5 rounded font-bold bg-rose-100 text-rose-800 border border-rose-300";
+      }
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+          alert("Hãy nhấp vào khung nội dung bên trái và nhấn Ctrl+V để dán văn bản.");
+          return;
+        }
+        const text = await navigator.clipboard.readText();
+        if (text && text.trim().length > 5) {
+          embeddedDocxImageCount = 0;
+          document.getElementById('docContentArea').value = text.trim();
+          const badge = document.getElementById('fileStatusBadge');
+          badge.classList.remove('hidden');
+          badge.innerText = "Đã dán từ Clipboard";
+          badge.className = "text-[10px] px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-800 border border-blue-300";
+          updateDocCount();
+          await runAutomatedAssessment();
+        } else {
+          alert("Bộ nhớ tạm đang trống. Hãy mở file Word, nhấn Ctrl+A rồi Ctrl+C, sau đó bấm nút này.");
+        }
+      } catch (err) {
+        alert("Trình duyệt chặn đọc bộ nhớ tạm tự động. Bạn hãy nhấp vào ô văn bản lớn bên trái và nhấn Ctrl+V.");
+      }
+    }
+
+    function onManualTextInput() {
+      updateDocCount();
+    }
+
+    function updateDocCount() {
+      const text = document.getElementById('docContentArea').value.trim();
+      const count = text ? text.split(/\s+/).length : 0;
+      const approxPages = (count / 350).toFixed(1);
+      document.getElementById('docWordsBadge').innerText = `${count.toLocaleString()} từ`;
+      document.getElementById('scanWordStat').innerText = `${count.toLocaleString()} từ (~${approxPages} trang A4)`;
+    }
+
+    function clearDocText() {
+      embeddedDocxImageCount = 0;
+      proofSummary = { numbers: 0, images: 0, links: 0, hasBeforeAfter: false };
+      document.getElementById('docContentArea').value = '';
+      updateDocCount();
+      updateProofSummaryUI();
+      document.getElementById('quickScanBanner').classList.add('hidden');
+      const dtBanner = document.getElementById('docTypeAlertBanner');
+      if (dtBanner) dtBanner.classList.add('hidden');
+      bypassDocTypeFilter = false;
+      document.getElementById('extractedMetricsList').innerHTML = '<p class="text-slate-400 italic">Chưa có dữ liệu trích xuất từ văn bản.</p>';
+      document.getElementById('missingEvidenceList').innerHTML = '<p class="text-slate-400 italic">Chưa phân tích khoảng trống minh chứng.</p>';
+      document.getElementById('riskAlertsList').innerHTML = '<p class="text-slate-400 italic">Chưa có kết quả đối soát trùng lặp.</p>';
+      document.getElementById('extractedMetricCount').innerText = '0 minh chứng';
+    }
+
+    // =========================================================================
+    // TRÍCH XUẤT ĐƠN VỊ CÔNG TÁC CỦA TÁC GIẢ ĐẦU TIÊN (TÊN ĐƠN VỊ + PHƯỜNG HAI BÀ TRƯNG)
+    // =========================================================================
+    function cleanDepartmentText(raw) {
+      if (!raw) return "";
+      return raw
+        .replace(/^[\s:;,\-–•*+]+/, '')
+        .replace(/\s*(chức vụ|chức danh|trình độ|học hàm|học vị|tỷ lệ|đóng góp|điện thoại|sđt|email|ngày sinh|sinh năm)\b.*/i, '')
+        .replace(/[\s,;.\-–]+$/, '')
+        .trim();
+    }
+
+    function extractFirstAuthorDepartment(text, leadAuthor) {
+      const topSection = text.slice(0, 3000);
+      const hbtUnitRegex = /((?:UBND|Ủy\s+ban\s+nhân\s+dân|Phòng|Ban|Trạm\s+Y\s+tế|Trường\s+(?:Mầm\s+non|Tiểu\s+học|THCS|THPT|Trung\s+học)|Công\s+an|Trung\s+tâm|Bộ\s+phận|Hội|Đoàn)[^\n\r,;.]{0,70}?phường\s+Hai\s+Bà\s+Trưng)/i;
+
+      if (leadAuthor && leadAuthor.length >= 3) {
+        const authorIdx = topSection.toLowerCase().indexOf(leadAuthor.toLowerCase());
+        if (authorIdx !== -1) {
+          const nearAuthor = topSection.slice(authorIdx, authorIdx + 450);
+
+          const nearHbtMatch = nearAuthor.match(hbtUnitRegex);
+          if (nearHbtMatch && nearHbtMatch[1]) {
+            return cleanDepartmentText(nearHbtMatch[1]);
+          }
+
+          const nearLabelMatch = nearAuthor.match(/(?:Đơn\s+vị\s+công\s+tác|Nơi\s+công\s+tác|Đơn\s+vị)[:\s\–\-]+([^\n\r]+)/i);
+          if (nearLabelMatch && nearLabelMatch[1]) {
+            const val = cleanDepartmentText(nearLabelMatch[1]);
+            if (val.length >= 3) return val;
+          }
+        }
+      }
+
+      const topHbtMatch = topSection.match(hbtUnitRegex);
+      if (topHbtMatch && topHbtMatch[1]) {
+        return cleanDepartmentText(topHbtMatch[1]);
+      }
+
+      const labelMatch = topSection.match(/(?:Đơn\s+vị\s+công\s+tác|Nơi\s+công\s+tác)[:\s\–\-]+([^\n\r]+)/i);
+      if (labelMatch && labelMatch[1]) {
+        const val = cleanDepartmentText(labelMatch[1]);
+        if (val.length >= 3) return val;
+      }
+
+      return "";
+    }
+
+    function extractMetadataFromText(text, fileName = "") {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      let title = "";
+      const labeledTitleMatch = text.match(/(?:Tên\s+(?:sáng\s+kiến|đề\s+tài|giải\s+pháp|sáng\s+kiến\s+kinh\s+nghiệm|mô\s+hình|sản\s+phẩm))[:\s\–\-]+([^\n\r]+)/i);
+      if (labeledTitleMatch && labeledTitleMatch[1]) {
+        title = labeledTitleMatch[1].replace(/^(là|về việc|về)\s+/i, '').trim();
+        const idx = lines.findIndex(l => l.includes(labeledTitleMatch[1].trim()));
+        if (idx !== -1 && lines[idx + 1] && !/^(tác giả|đồng tác giả|nhóm tác giả|đơn vị|chức vụ|nội dung|mục tiêu|1\.|i\.)/i.test(lines[idx + 1]) && lines[idx + 1].length < 140 && !lines[idx + 1].endsWith('.')) {
+          title += " " + lines[idx + 1].trim();
+        }
+      }
+
+      if (!title) {
+        for (let i = 0; i < Math.min(20, lines.length); i++) {
+          if (/(?:BẢN MÔ TẢ|ĐƠN YÊU CẦU CÔNG NHẬN|BÁO CÁO SÁNG KIẾN|ĐỀ TÀI NGHIÊN CỨU)/i.test(lines[i])) {
+            for (let j = i + 1; j < Math.min(i + 5, lines.length); j++) {
+              if (!/^(cộng hòa|độc lập|phụ lục|mẫu số|kính gửi)/i.test(lines[j]) && lines[j].length > 10) {
+                title = lines[j].replace(/^(tên sáng kiến|tên đề tài|tên giải pháp)[:\s\-–]*/i, '').trim();
+                break;
+              }
+            }
+            if (title) break;
+          }
+        }
+      }
+
+      if (!title && fileName) {
+        title = fileName.replace(/\.(docx|doc|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
+      }
+
+      let leadAuthor = "";
+      const authorRegex = /(?:Tác\s+giả(?:\s+sáng\s+kiến|\s+chính)?|Chủ\s+nhiệm(?:\s+đề\s+tài)?|Nhóm\s+tác\s+giả|Danh\s+sách\s+(?:tác\s+giả|nhóm\s+tác\s+giả)|Người\s+thực\s+hiện)[:\s\–\-]*\n?\s*(?:[-–+•*]|\d+[.)])?\s*([^\n\r,;]+)/i;
+      const matchAuthor = text.match(authorRegex);
+      if (matchAuthor && matchAuthor[1]) {
+        leadAuthor = matchAuthor[1]
+          .replace(/^(ông|bà|đ\/c|đồng chí|ths\.?|ts\.?|bsc\.?|bs\.?|cn\.?|ks\.?)\s+/gi, '')
+          .replace(/\s*(sinh ngày|ngày sinh|chức vụ|đơn vị|trình độ|tỷ lệ|đóng góp|điện thoại|sđt|email)\b.*/i, '')
+          .replace(/\([^)]*\)/g, '')
+          .trim();
+      }
+
+      const department = extractFirstAuthorDepartment(text, leadAuthor);
+
+      if (title) document.getElementById('infoTitle').value = title;
+      if (leadAuthor) document.getElementById('infoAuthor').value = leadAuthor;
+      if (department) document.getElementById('infoDepartment').value = department;
+
+      const applyDateMatch = text.match(/(?:áp dụng từ ngày|thời gian áp dụng|thời điểm áp dụng lần đầu)[:\s]+(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{4})/i);
+      if (applyDateMatch) {
+        const parts = applyDateMatch[1].split(/[\/\-\.]/);
+        if (parts.length === 3) {
+          const d = parts[0].padStart(2, '0');
+          const m = parts[1].padStart(2, '0');
+          const y = parts[2].length === 2 ? '20' + parts[2] : parts[2];
+          document.getElementById('infoApplyDate').value = `${y}-${m}-${d}`;
+        }
+      }
+
+      refreshCoreKeywords();
+    }
+
+    // =========================================================================
+    // TRÍCH XUẤT CỤM TỪ KHÓA ĐẶC THÙ
+    // =========================================================================
+    const COMMON_STOP_WORDS = new Set([
+      "giải", "pháp", "sáng", "kiến", "kinh", "nghiệm", "đề", "tài", "nghiên", "cứu",
+      "khoa", "học", "công", "tác", "tổ", "chức", "thực", "hiện", "nâng", "cao", "chất",
+      "lượng", "hiệu", "quả", "tại", "trên", "địa", "bàn", "phường", "quận", "xã", "thành",
+      "phố", "hà", "nội", "đơn", "vị", "cơ", "quan", "người", "dân", "theo", "hướng", "nhằm",
+      "góp", "phần", "đẩy", "mạnh", "cải", "tiến", "quy", "trình", "hoạt", "động", "quản", "lý",
+      "vận", "chuyển", "hỗ", "trợ", "triển", "khai", "áp", "dụng", "xây", "dựng", "hoàn", "thiện",
+      "tăng", "cường", "bảo", "đảm", "đổi", "mới", "phát", "triển", "ứng", "dụng", "cách", "thức",
+      "biện", "pháp", "hình", "thức", "nội", "dung", "mục", "tiêu", "yêu", "cầu", "kết", "quả",
+      "những", "trong", "ngoài", "việc", "nhiều", "khác", "cùng", "cho", "với", "của", "các", "một"
+    ]);
+
+    const GENERIC_PHRASES = new Set([
+      "giải pháp", "sáng kiến", "kinh nghiệm", "nâng cao", "chất lượng", "hiệu quả",
+      "công tác", "thực hiện", "tổ chức", "triển khai", "áp dụng", "xây dựng",
+      "quản lý", "vận chuyển", "hỗ trợ", "tăng cường", "đẩy mạnh", "địa bàn",
+      "đơn vị", "cơ quan", "người dân", "thành phố", "hà nội", "phường hai bà trưng"
+    ]);
+
+    function isMeaningfulKeyword(phrase) {
+      const cleaned = (phrase || "").toLowerCase().trim();
+      if (!cleaned || cleaned.length < 4) return false;
+      if (GENERIC_PHRASES.has(cleaned)) return false;
+
+      const tokens = cleaned.split(/\s+/).filter(Boolean);
+      if (tokens.length === 1) {
+        return tokens[0].length >= 4 && !COMMON_STOP_WORDS.has(tokens[0]);
+      }
+      return tokens.some(t => t.length >= 3 && !COMMON_STOP_WORDS.has(t));
+    }
+
+    function extractCoreKeywords(title, text) {
+      const cleanTitle = (title || "").trim();
+      const source = `${cleanTitle} ${(text || "").slice(0, 1800)}`.toLowerCase();
+      const phrases = [];
+
+      const domainPatterns = [
+        /\bmã\s+qr\b/gi,
+        /\bbộ\s+phận\s+một\s+cửa\b/gi,
+        /\bthủ\s+tục\s+hành\s+chính\b/gi,
+        /\bchuyển\s+đổi\s+số\b/gi,
+        /\bsố\s+hóa\s+quy\s+trình\b/gi,
+        /\bmô\s+hình\s+aidet\b/gi,
+        /\bkhám\s+sức\s+khỏe\s+toàn\s+dân\b/gi,
+        /\btrạm\s+y\s+tế\b/gi,
+        /\bkhông\s+dùng\s+tiền\s+mặt\b/gi,
+        /\btrật\s+tự\s+đô\s+thị\b/gi,
+        /\bvệ\s+sinh\s+môi\s+trường\b/gi,
+        /\bcải\s+cách\s+hành\s+chính\b/gi,
+        /\btiếp\s+nhận\s+hồ\s+sơ\b/gi,
+        /\btra\s+cứu\s+trực\s+tuyến\b/gi,
+        /\ban\s+sinh\s+xã\s+hội\b/gi,
+        /\bngười\s+có\s+công\b/gi
+      ];
+
+      domainPatterns.forEach(rx => {
+        const m = source.match(rx);
+        if (m && m[0]) {
+          const item = m[0].trim();
+          if (isMeaningfulKeyword(item) && !phrases.some(p => p.toLowerCase() === item.toLowerCase())) {
+            phrases.push(item);
+          }
+        }
+      });
+
+      const titleTokens = cleanTitle
+        .toLowerCase()
+        .replace(/[^a-zàáạảãâầấẬẨẪăằắẶẲẴèéẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ0-9\s]/gi, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+
+      for (let i = 0; i < titleTokens.length - 1; i++) {
+        const w1 = titleTokens[i];
+        const w2 = titleTokens[i + 1];
+        if (!COMMON_STOP_WORDS.has(w1) || !COMMON_STOP_WORDS.has(w2)) {
+          const bigram = `${w1} ${w2}`;
+          if (bigram.length >= 7 && isMeaningfulKeyword(bigram) && !phrases.includes(bigram)) {
+            phrases.push(bigram);
+          }
+        }
+      }
+
+      if (phrases.length < 4) {
+        for (const w of titleTokens) {
+          if (isMeaningfulKeyword(w) && !phrases.includes(w)) {
+            phrases.push(w);
+          }
+          if (phrases.length >= 5) break;
+        }
+      }
+
+      return phrases.slice(0, 5).join(", ");
+    }
+
+    function refreshCoreKeywords() {
+      const title = document.getElementById('infoTitle').value.trim();
+      const text = document.getElementById('docContentArea').value.trim();
+      const kw = extractCoreKeywords(title, text);
+      if (kw) {
+        document.getElementById('coreKeywordsInput').value = kw;
+      }
+    }
+
+    function verifyDuplicateMultiLayer(layer) {
+      const title = document.getElementById('infoTitle').value.trim();
+      const kwRaw = document.getElementById('coreKeywordsInput').value.trim();
+      const keywords = kwRaw
+        ? kwRaw.split(/[,;]+/).map(s => s.trim()).filter(isMeaningfulKeyword)
+        : [];
+
+      if (!title && keywords.length === 0) {
+        alert("Vui lòng nạp hồ sơ sáng kiến hoặc nhập cụm từ khóa đặc thù trước khi tra cứu.");
+        return;
+      }
+
+      const kwGroup = keywords.length > 0
+        ? "(" + keywords.slice(0, 4).map(k => `"${k}"`).join(" OR ") + ")"
+        : `"${title}"`;
+
+      let query = "";
+      switch (layer) {
+        case 'core_idea':
+          query = `${kwGroup} ("giải pháp" OR "sáng kiến" OR "mô hình" OR "quy trình")`;
+          break;
+        case 'initiative_docs':
+          query = `${kwGroup} ("sáng kiến kinh nghiệm" OR "bản mô tả sáng kiến" OR "công nhận sáng kiến")`;
+          break;
+        case 'hanoi_gov':
+          query = `${kwGroup} (site:hanoi.gov.vn OR site:gov.vn)`;
+          break;
+        case 'scholar_pdf':
+          query = `${kwGroup} (filetype:pdf OR filetype:doc OR filetype:docx)`;
+          break;
+        case 'exact':
+          query = `"${title || keywords.join(' ')}"`;
+          break;
+      }
+
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+    }
+
+    // =========================================================================
+    // TỰ QUÉT MẠNG & LỌC NHIỄU LẠC ĐỀ
+    // =========================================================================
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(url, { ...options, signal: controller ? controller.signal : undefined });
+        return res;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function isOffTopicEncyclopediaResult(itemTitle, itemContent, initiativeTitle) {
+      const combined = `${itemTitle} ${itemContent}`.toLowerCase();
+      const initLower = (initiativeTitle || "").toLowerCase();
+
+      const offTopicMarkers = [
+        /\brna\b/i, /\bdna\b/i, /\baxit nucleic\b/i, /\bprotein\b/i, /\bphân tử\b/i,
+        /\bhóa học\b/i, /\bvật lý\b/i, /\bsinh học\b/i, /\bthiên văn\b/i, /\bđộng vật\b/i, /\bthực vật\b/i
+      ];
+      const isNaturalScienceEntry = offTopicMarkers.some(rx => rx.test(combined));
+      const initiativeIsScience = offTopicMarkers.some(rx => rx.test(initLower));
+
+      return isNaturalScienceEntry && !initiativeIsScience;
+    }
+
+    async function queryFreeWebSources(title, kwList) {
+      const collected = [];
+      const meaningfulKws = kwList.filter(isMeaningfulKeyword);
+      const primaryTerm = meaningfulKws.length > 0 ? meaningfulKws.slice(0, 3).join(" ") : title;
+
+      if (!primaryTerm || primaryTerm.length < 4) return collected;
+
+      try {
+        const wikiUrl = `https://vi.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`"${primaryTerm}"`)}&utf8=&format=json&origin=*&srlimit=4`;
+        const wRes = await fetchWithTimeout(wikiUrl);
+        if (wRes.ok) {
+          const wData = await wRes.json();
+          const hits = (wData && wData.query && Array.isArray(wData.query.search)) ? wData.query.search : [];
+          hits.forEach(h => {
+            const plainSnippet = (h.snippet || "").replace(/<[^>]+>/g, " ");
+            if (!isOffTopicEncyclopediaResult(h.title || "", plainSnippet, title)) {
+              collected.push({
+                title: h.title || "",
+                content: plainSnippet,
+                url: `https://vi.wikipedia.org/wiki/${encodeURIComponent((h.title || "").replace(/\s+/g, "_"))}`
+              });
+            }
+          });
+        }
+      } catch (_) {}
+
+      try {
+        const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(primaryTerm)}&format=json&no_html=1&skip_disambig=1`;
+        const dRes = await fetchWithTimeout(ddgUrl);
+        if (dRes.ok) {
+          const dData = await dRes.json();
+          if (dData && dData.AbstractText && !isOffTopicEncyclopediaResult(dData.Heading || "", dData.AbstractText, title)) {
+            collected.push({
+              title: dData.Heading || primaryTerm,
+              content: dData.AbstractText,
+              url: dData.AbstractURL || "https://duckduckgo.com"
+            });
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const oaUrl = `https://api.openalex.org/works?search=${encodeURIComponent(primaryTerm)}&per-page=3`;
+        const oRes = await fetchWithTimeout(oaUrl);
+        if (oRes.ok) {
+          const oData = await oRes.json();
+          const works = (oData && Array.isArray(oData.results)) ? oData.results : [];
+          works.forEach(w => {
+            if (!isOffTopicEncyclopediaResult(w.title || "", "", title)) {
+              collected.push({
+                title: w.title || "",
+                content: w.title || "",
+                url: w.id || "https://openalex.org"
+              });
+            }
+          });
+        }
+      } catch (_) {}
+
+      return collected;
+    }
+
+    function evaluateAndJumpDuplicateFromItems(items, title, kwList, sourceLabel = "tự quét mạng") {
+      const validKeywords = kwList.filter(isMeaningfulKeyword);
+      let maxScore = 0;
+      let topSource = "";
+
+      const normTitle = (title || "").toLowerCase().replace(/\s+/g, " ").trim();
+      const titleSnippet = normTitle.length > 22 ? normTitle.slice(0, 55) : normTitle;
+
+      for (const item of items) {
+        const itemTitle = (item.title || "").toLowerCase();
+        const itemContent = (item.content || "").toLowerCase();
+        const combined = `${itemTitle} ${itemContent}`;
+
+        if (isOffTopicEncyclopediaResult(itemTitle, itemContent, title)) {
+          continue;
+        }
+
+        const hasDomainContext = /(sáng kiến|giải pháp|mô hình|quy trình|cải tiến|hành chính|công vụ|chuyển đổi số|y tế|giáo dục|quản lý|ứng dụng|nghiên cứu)/i.test(combined);
+        const titleHit = titleSnippet.length >= 15 && combined.includes(titleSnippet);
+
+        if (!titleHit && !hasDomainContext) {
+          continue;
+        }
+
+        let hitCount = 0;
+        validKeywords.forEach(kw => {
+          if (combined.includes(kw.toLowerCase())) {
+            hitCount++;
+          }
+        });
+
+        if (!titleHit && hitCount < 2) {
+          continue;
+        }
+
+        const kwRatio = validKeywords.length > 0 ? hitCount / validKeywords.length : 0;
+        const score = (titleHit ? 0.65 : 0) + (kwRatio * 0.35);
+
+        if (score > maxScore) {
+          maxScore = score;
+          topSource = item.url || item.title || "";
+        }
+      }
+
+      const pct = Math.round(maxScore * 100);
+      if (topSource && maxScore >= 0.35) {
+        document.getElementById('duplicateFindingNote').value = `[${sourceLabel}] ${topSource} (độ khớp ngữ cảnh: ${pct}%)`;
+      } else {
+        document.getElementById('duplicateFindingNote').value = `[${sourceLabel}] Đã quét tự động, chưa phát hiện nguồn trùng lặp phù hợp ngữ cảnh.`;
+      }
+
+      if (maxScore >= 0.75) {
+        setDuplicateConclusion('exact');
+      } else if (maxScore >= 0.35) {
+        setDuplicateConclusion('partial');
+      } else {
+        setDuplicateConclusion('none');
+      }
+    }
+
+    async function autoCheckDuplicateViaApi() {
+      const title = document.getElementById('infoTitle').value.trim();
+      const kwRaw = document.getElementById('coreKeywordsInput').value.trim();
+      const kwList = kwRaw
+        ? kwRaw.split(/[,;]+/).map(s => s.trim()).filter(isMeaningfulKeyword)
+        : [];
+
+      if (!title && kwList.length === 0) return;
+
+      duplicateStatus = 'scanning';
+      updateDuplicateStatusUI();
+
+      const query = kwList.length > 0
+        ? `${title} ${kwList.slice(0, 4).join(" ")}`
+        : title;
+
+      riskAlertsList = riskAlertsList.filter(r => !r.startsWith("[Tự quét mạng]:"));
+
+      if (DUPLICATE_API_CONFIG.tavilyApiKey) {
+        try {
+          const res = await fetchWithTimeout("https://api.tavily.com/search", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${DUPLICATE_API_CONFIG.tavilyApiKey}`
+            },
+            body: JSON.stringify({ query: `${query} sáng kiến giải pháp`, max_results: 5, search_depth: "basic" })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const items = Array.isArray(data.results)
+              ? data.results.map(r => ({ title: r.title || "", content: r.content || "", url: r.url || "" }))
+              : [];
+            evaluateAndJumpDuplicateFromItems(items, title, kwList, "Tavily API");
+            return;
+          }
+        } catch (_) {}
+      }
+
+      if (DUPLICATE_API_CONFIG.googleApiKey && DUPLICATE_API_CONFIG.googleCx) {
+        try {
+          const url = `https://www.googleapis.com/customsearch/v1?key=${encodeURIComponent(DUPLICATE_API_CONFIG.googleApiKey)}&cx=${encodeURIComponent(DUPLICATE_API_CONFIG.googleCx)}&q=${encodeURIComponent(`${query} sáng kiến giải pháp`)}&num=5`;
+          const res = await fetchWithTimeout(url);
+          if (res.ok) {
+            const data = await res.json();
+            const items = Array.isArray(data.items)
+              ? data.items.map(r => ({ title: r.title || "", content: r.snippet || "", url: r.link || "" }))
+              : [];
+            evaluateAndJumpDuplicateFromItems(items, title, kwList, "Google CSE");
+            return;
+          }
+        } catch (_) {}
+      }
+
+      const items = await queryFreeWebSources(title, kwList);
+      evaluateAndJumpDuplicateFromItems(items, title, kwList, "Nguồn mở miễn phí");
+    }
+
+    async function runAutoDuplicateSearchNow() {
+      refreshCoreKeywords();
+      await autoCheckDuplicateViaApi();
+    }
+
+    function updateDuplicateStatusUI() {
+      const badge = document.getElementById('badgeDuplicateStatus');
+      const printEl = document.getElementById('pDuplicateResult');
+      const note = document.getElementById('duplicateFindingNote').value.trim();
+      const extra = note ? ` — Ghi chú/Nguồn: ${note}` : "";
+
+      const btnNone = document.getElementById('btnDupNone');
+      const btnPartial = document.getElementById('btnDupPartial');
+      const btnExact = document.getElementById('btnDupExact');
+
+      const baseIdle = "px-2.5 py-2 bg-white border font-bold text-[11px] rounded-lg transition flex items-center justify-center gap-1.5";
+      const baseMuted = "px-2.5 py-2 bg-slate-50 text-slate-400 border border-slate-200 opacity-55 hover:opacity-100 font-semibold text-[11px] rounded-lg transition flex items-center justify-center gap-1.5";
+
+      if (duplicateStatus === 'none') {
+        badge.innerText = "Không trùng lặp";
+        badge.className = "text-emerald-800 font-bold";
+        if (printEl) printEl.innerText = `Không trùng lặp${extra}`;
+
+        if (btnNone) {
+          btnNone.className = "px-2.5 py-2 bg-emerald-700 text-white border-2 border-emerald-900 ring-2 ring-emerald-300 font-extrabold text-[11px] rounded-lg shadow-md transition flex items-center justify-center gap-1.5";
+          btnNone.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Không trùng lặp [KẾT QUẢ]</span>';
+        }
+        if (btnPartial) {
+          btnPartial.className = baseMuted;
+          btnPartial.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> <span>Khá trùng lặp</span>';
+        }
+        if (btnExact) {
+          btnExact.className = baseMuted;
+          btnExact.innerHTML = '<i class="fa-solid fa-ban"></i> <span>Có trùng lặp</span>';
+        }
+      } else if (duplicateStatus === 'partial') {
+        badge.innerText = "Khá trùng lặp";
+        badge.className = "text-amber-800 font-bold";
+        if (printEl) printEl.innerText = `Khá trùng lặp (có nét tương đồng / cần rà soát kỹ)${extra}`;
+
+        if (btnNone) {
+          btnNone.className = baseMuted;
+          btnNone.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Không trùng lặp</span>';
+        }
+        if (btnPartial) {
+          btnPartial.className = "px-2.5 py-2 bg-amber-600 text-white border-2 border-amber-800 ring-2 ring-amber-300 font-extrabold text-[11px] rounded-lg shadow-md transition flex items-center justify-center gap-1.5";
+          btnPartial.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> <span>Khá trùng lặp [KẾT QUẢ]</span>';
+        }
+        if (btnExact) {
+          btnExact.className = baseMuted;
+          btnExact.innerHTML = '<i class="fa-solid fa-ban"></i> <span>Có trùng lặp</span>';
+        }
+      } else if (duplicateStatus === 'exact') {
+        badge.innerText = "Có trùng lặp";
+        badge.className = "text-rose-700 font-bold";
+        if (printEl) printEl.innerText = `Có trùng lặp${extra}`;
+
+        if (btnNone) {
+          btnNone.className = baseMuted;
+          btnNone.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Không trùng lặp</span>';
+        }
+        if (btnPartial) {
+          btnPartial.className = baseMuted;
+          btnPartial.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> <span>Khá trùng lặp</span>';
+        }
+        if (btnExact) {
+          btnExact.className = "px-2.5 py-2 bg-rose-600 text-white border-2 border-rose-800 ring-2 ring-rose-300 font-extrabold text-[11px] rounded-lg shadow-md transition flex items-center justify-center gap-1.5";
+          btnExact.innerHTML = '<i class="fa-solid fa-ban"></i> <span>Có trùng lặp [KẾT QUẢ]</span>';
+        }
+      } else if (duplicateStatus === 'scanning') {
+        badge.innerText = "Đang tự động tra soát...";
+        badge.className = "text-blue-700 font-bold animate-pulse";
+        if (printEl) printEl.innerText = "Đang tự động tra soát...";
+
+        if (btnNone) {
+          btnNone.className = `${baseIdle} text-emerald-700 border-emerald-300 opacity-75`;
+          btnNone.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang quét...</span>';
+        }
+        if (btnPartial) {
+          btnPartial.className = `${baseIdle} text-amber-700 border-amber-300 opacity-75`;
+          btnPartial.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang quét...</span>';
+        }
+        if (btnExact) {
+          btnExact.className = `${baseIdle} text-rose-700 border-rose-300 opacity-75`;
+          btnExact.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang quét...</span>';
+        }
+      } else {
+        badge.innerText = "Chưa đối soát";
+        badge.className = "text-slate-700";
+        if (printEl) printEl.innerText = "Chưa đối soát";
+
+        if (btnNone) {
+          btnNone.className = `${baseIdle} hover:bg-emerald-50 text-emerald-800 border-emerald-300`;
+          btnNone.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Không trùng lặp</span>';
+        }
+        if (btnPartial) {
+          btnPartial.className = `${baseIdle} hover:bg-amber-50 text-amber-800 border-amber-300`;
+          btnPartial.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> <span>Khá trùng lặp</span>';
+        }
+        if (btnExact) {
+          btnExact.className = `${baseIdle} hover:bg-rose-50 text-rose-800 border-rose-300`;
+          btnExact.innerHTML = '<i class="fa-solid fa-ban"></i> <span>Có trùng lặp</span>';
+        }
+      }
+    }
+
+    function setDuplicateConclusion(level) {
+      duplicateStatus = level;
+      const note = document.getElementById('duplicateFindingNote').value.trim();
+      const kw = document.getElementById('coreKeywordsInput').value.trim();
+      const refText = note ? ` (Nguồn/Ghi chú: ${note})` : (kw ? ` (Từ khóa đối soát: ${kw})` : "");
+
+      riskAlertsList = riskAlertsList.filter(r => !r.startsWith("[Đối soát trùng lặp]:"));
+
+      if (level === 'none') {
+        const msg = `Không trùng lặp${refText}.`;
+        riskAlertsList.unshift(`[Đối soát trùng lặp]: ${msg}`);
+        document.getElementById('reason_c1_1').innerText = `Đạt mức tốt theo đối soát: ${msg}`;
+        document.getElementById('reason_c1_2').innerText = `Đạt mức tốt theo đối soát: ${msg}`;
+        if ((parseInt(document.getElementById('c1_sub1').value) || 0) < 8) {
+          setCriterionSlider('c1_1', 8, `Đạt mức tốt theo đối soát: ${msg}`);
+        }
+      } else if (level === 'partial') {
+        const msg = `Khá trùng lặp — có ý tưởng/cách làm tương đồng với nguồn tham khảo${refText}; cần phân tích rõ điểm khác biệt riêng.`;
+        riskAlertsList.unshift(`[Đối soát trùng lặp]: ${msg}`);
+        setCriterionSlider('c1_1', 5, `Trừ 5đ do kết luận đối soát: ${msg}`);
+        setCriterionSlider('c1_2', 5, `Trừ 5đ do kết luận đối soát: ${msg}`);
+      } else if (level === 'exact') {
+        const msg = `Có trùng lặp với nguồn/giải pháp đã có${refText}.`;
+        riskAlertsList.unshift(`[Đối soát trùng lặp]: ${msg}`);
+        setCriterionSlider('c1_1', 0, `Đạt 0/10đ do kết luận đối soát: ${msg}`);
+        setCriterionSlider('c1_2', 0, `Đạt 0/10đ do kết luận đối soát: ${msg}`);
+      }
+
+      updateDuplicateStatusUI();
+      renderEvidencePanels();
+      recalculateMatrix();
+      generateDetailedRemarks();
+    }
+
+    function validateTimeLimit() {
+      const applyDateVal = document.getElementById('infoApplyDate').value;
+      const evalDateVal = document.getElementById('infoEvalDate').value;
+      const badgeTime = document.getElementById('badgeTimeLimit');
+
+      if (applyDateVal && evalDateVal) {
+        const dApply = new Date(applyDateVal);
+        const dEval = new Date(evalDateVal);
+        const diffMonths = (dEval.getFullYear() - dApply.getFullYear()) * 12 + (dEval.getMonth() - dApply.getMonth());
+
+        if (diffMonths <= 12 && diffMonths >= 0) {
+          badgeTime.innerText = `${diffMonths} tháng (Trong hạn 1 năm)`;
+          badgeTime.className = "text-emerald-700 font-mono font-bold";
+        } else if (diffMonths < 0) {
+          badgeTime.innerText = "Ngày không hợp lệ";
+          badgeTime.className = "text-rose-600 font-mono font-bold";
+        } else {
+          badgeTime.innerText = `${diffMonths} tháng (> 1 năm: Quá hạn)`;
+          badgeTime.className = "text-rose-600 font-mono font-bold";
+        }
+      }
+    }
+
+    function updateProofSummaryUI() {
+      document.getElementById('statCountNumbers').innerText = proofSummary.numbers;
+      document.getElementById('statCountImages').innerText = proofSummary.images;
+      document.getElementById('statCountLinks').innerText = proofSummary.links;
+
+      const tagNum = document.getElementById('proofTagNumbers');
+      const tagImg = document.getElementById('proofTagImages');
+      const tagLnk = document.getElementById('proofTagLinks');
+
+      tagNum.querySelector('strong').innerText = proofSummary.numbers > 0 ? `${proofSummary.numbers} chỉ số` : "Chưa có";
+      tagNum.querySelector('strong').className = proofSummary.numbers > 0 ? "text-emerald-700 font-mono" : "text-rose-600 font-mono";
+
+      tagImg.querySelector('strong').innerText = proofSummary.images > 0 ? `${proofSummary.images} minh chứng` : "Chưa có";
+      tagImg.querySelector('strong').className = proofSummary.images > 0 ? "text-emerald-700 font-mono" : "text-amber-700 font-mono";
+
+      tagLnk.querySelector('strong').innerText = proofSummary.links > 0 ? `${proofSummary.links} đường dẫn` : "Chưa có";
+      tagLnk.querySelector('strong').className = proofSummary.links > 0 ? "text-emerald-700 font-mono" : "text-amber-700 font-mono";
+    }
+
+    // ĐÁNH GIÁ MỤC 3.3 CHUYÊN CHO BẢN WORD (SỐ LIỆU ĐỐI CHIẾU + HÌNH ẢNH + ĐƯỜNG LINK/MÃ QR + KIỂM CHỨNG)
+    function evaluateCriterion3_3Combined() {
+      const isVerified = document.getElementById('chkEvidenceVerified').checked;
+      const n = proofSummary.numbers;
+      const img = proofSummary.images;
+      const lnk = proofSummary.links;
+      const hasBeforeAfter = proofSummary.hasBeforeAfter;
+
+      const details = [];
+      if (n > 0) details.push(`${n} số liệu định lượng${hasBeforeAfter ? " (có đối chiếu trước/sau)" : " (chưa rõ đối chiếu trước/sau)"}`);
+      if (img > 0) details.push(`${img} hình ảnh/biểu đồ minh chứng`);
+      if (lnk > 0) details.push(`${lnk} đường link minh chứng`);
+      const detailStr = details.length > 0 ? details.join(", ") : "chưa phát hiện số liệu, hình ảnh hoặc đường link minh chứng trong bản Word";
+
+      if (isVerified) {
+        setCriterionSlider('c3_3', 13, `Đạt tối đa 13/13đ: Người đánh giá đã kiểm chứng trực tiếp hệ thống minh chứng điện tử trong bản Word (${detailStr}).`);
+        return;
+      }
+
+      let score = 2;
+      if (n >= 2) score += 4;
+      else if (n === 1) score += 2;
+
+      if (hasBeforeAfter) score += 2;
+      if (img >= 1) score += 3;
+      if (lnk >= 1) score += 2;
+
+      score = Math.min(13, score);
+      const deducted = 13 - score;
+      if (deducted === 0) {
+        setCriterionSlider('c3_3', 13, `Đạt tối đa 13/13đ: Bản Word có đầy đủ minh chứng kiểm chứng (${detailStr}).`);
+      } else {
+        const lacks = [];
+        if (n === 0) lacks.push("thiếu số liệu định lượng");
+        else if (!hasBeforeAfter) lacks.push("chưa có đối chiếu trước/sau");
+        if (img === 0) lacks.push("thiếu hình ảnh/biểu đồ minh họa");
+        if (lnk === 0) lacks.push("thiếu đường link/mã QR minh chứng");
+        setCriterionSlider(
+          'c3_3',
+          score,
+          `Đạt ${score}/13đ (Trừ ${deducted}đ): Bản Word ghi nhận ${detailStr}; điểm bị trừ do ${lacks.join(", ")}.`
+        );
+      }
+    }
+
+    function toggleEvidenceVerified(isChecked) {
+      const badge = document.getElementById('badgeEvidenceVerified');
+      if (isChecked) {
+        badge.innerText = "Đã kiểm chứng bản Word";
+        badge.className = "text-[10px] px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+      } else {
+        badge.innerText = "Chưa kiểm chứng";
+        badge.className = "text-[10px] px-2 py-0.5 rounded font-bold bg-slate-100 text-slate-600";
+      }
+      evaluateCriterion3_3Combined();
+      recalculateMatrix();
+      generateDetailedRemarks();
+    }
+
+    function extractSentenceContaining(text, regex) {
+      const sentences = text.split(/(?<=[.!?\n])\s+/);
+      for (const s of sentences) {
+        const clean = s.replace(/\s+/g, ' ').trim();
+        if (clean.length >= 15 && regex.test(clean)) {
+          return clean.length > 170 ? clean.slice(0, 167) + "..." : clean;
+        }
+      }
+      return "";
+    }
+
+    // =========================================================================
+    // BỘ LỌC PHÂN BIỆT VĂN BẢN HÀNH CHÍNH (NĐ 30/2020/NĐ-CP) & MẪU PHỤ LỤC 2 SKKN
+    // =========================================================================
+    let lastValidationResult = null;
+    let bypassDocTypeFilter = false;
+
+    function analyzeDocumentTypeAndTemplate(text) {
+      const raw = (text || "").trim();
+      const head = raw.slice(0, 2200);
+      const tail = raw.slice(-1500);
+
+      // 1. Dấu hiệu văn bản hành chính thông thường theo Nghị định 30/2020/NĐ-CP
+      const adminReasons = [];
+      let adminScore = 0;
+
+      // Số, ký hiệu văn bản hành chính (Điều 8 NĐ 30/2020/NĐ-CP)
+      const docCodeMatch = head.match(/Số\s*[:\.]?\s*[0-9]{0,5}\s*\/[A-ZĐ]{2,10}(?:-[A-ZĐ0-9]{1,10})?/i);
+      if (docCodeMatch && !/\/SKKN|\/SK\b/i.test(docCodeMatch[0])) {
+        adminScore += 2;
+        adminReasons.push(`Có số, ký hiệu văn bản hành chính ("${docCodeMatch[0].trim()}")`);
+      }
+
+      // Trích yếu công văn "V/v ..."
+      if (/\bV\/v\s+[^\n\r]{5,}/i.test(head)) {
+        adminScore += 2;
+        adminReasons.push('Có trích yếu công văn ("V/v ...") theo thể thức NĐ 30/2020/NĐ-CP');
+      }
+
+      // Tên loại văn bản hành chính theo Điều 7 NĐ 30/2020/NĐ-CP (trừ Báo cáo tóm tắt sáng kiến)
+      const adminTypeRegex = /^\s*(QUYẾT ĐỊNH|THÔNG BÁO|KẾ HOẠCH|TỜ TRÌNH|CÔNG VĂN|CHỈ THỊ|GIẤY MỜI|GIẤY GIỚI THIỆU|BIÊN BẢN|CHƯƠNG TRÌNH|PHƯƠNG ÁN|ĐỀ ÁN|QUY CHẾ|QUY ĐỊNH|THÔNG CÁO|PHIẾU CHUYỂN|PHIẾU BÁO|BÁO CÁO)\b/im;
+      const adminTypeMatch = head.match(adminTypeRegex);
+      if (adminTypeMatch && !/BÁO CÁO\s+(TÓM TẮT\s+)?SÁNG KIẾN/i.test(head)) {
+        adminScore += 2;
+        adminReasons.push(`Có tên loại văn bản hành chính "${adminTypeMatch[1].toUpperCase()}" (Điều 7 NĐ 30/2020/NĐ-CP)`);
+      }
+
+      // Dấu hiệu Nơi nhận / Lưu VT ở cuối văn bản
+      if (/Nơi\s+nhận\s*:/i.test(tail) || /Lưu\s*:\s*VT/i.test(tail)) {
+        adminScore += 2;
+        adminReasons.push('Có mục "Nơi nhận:" / "Lưu: VT" đặc trưng của văn bản hành chính');
+      }
+
+      // Dấu hiệu thẩm quyền ký ban hành văn bản hành chính
+      if (/(?:TM\.\s*ỦY\s+BAN\s+NHÂN\s+DÂN|KT\.\s*CHỦ\s+TỊCH|TL\.\s*CHỦ\s+TỊCH|TUQ\.\s*CHỦ\s+TỊCH)/i.test(tail)) {
+        adminScore += 2;
+        adminReasons.push('Có thể thức ký ban hành của cơ quan hành chính ("TM. UBND / KT. Chủ tịch")');
+      }
+
+      // Dấu hiệu kết cấu Quyết định / Quy chế (Điều 1, Điều 2...)
+      if (/\bĐiều\s+1[\.:]/i.test(raw) && /\bĐiều\s+2[\.:]/i.test(raw)) {
+        adminScore += 2;
+        adminReasons.push('Có kết cấu điều khoản ("Điều 1", "Điều 2") của Quyết định/Quy chế hành chính');
+      }
+
+      // Dấu hiệu Kính gửi cơ quan/đơn vị (không phải gửi Hội đồng Sáng kiến)
+      if (/Kính\s+gửi\s*:/i.test(head) && !/Hội\s+đồng\s+Sáng\s+kiến/i.test(head)) {
+        adminScore += 1;
+        adminReasons.push('Có mục "Kính gửi:" gửi các cơ quan/đơn vị hành chính');
+      }
+
+      // 2. Dấu hiệu Mẫu Phụ lục 2 - Bản mô tả nội dung cơ bản của sáng kiến (UBND phường Hai Bà Trưng)
+      const hasPhuLuc2Header = /(BẢN\s+MÔ\s+TẢ\s+NỘI\s+DUNG\s+CƠ\s+BẢN\s+CỦA\s+SÁNG\s+KIẾN|Phụ\s+lục\s+2)/i.test(head);
+      const hasTenSangKien = /Tên\s+(?:sáng\s+kiến|đề\s+tài|giải\s+pháp)\s*:/i.test(head);
+      const hasTacGia = /(?:Tác\s+giả|Nhóm\s+tác\s+giả)\s*:/i.test(head);
+
+      const p2Sections = {
+        thucTrang: /(?:^|\n)\s*(?:1\.|I\.|Phần\s+1)?\s*Thực\s+trạng\b/i.test(raw),
+        noiDung: /(?:^|\n)\s*(?:2\.|II\.|Phần\s+2)?\s*Nội\s+dung\s+(?:cơ\s+bản\s+của\s+)?sáng\s+kiến\b/i.test(raw),
+        hieuQua: /(?:^|\n)\s*(?:3\.|III\.|Phần\s+3)?\s*Hiệu\s+quả\s+(?:mang\s+lại|áp\s+dụng|đạt\s+được)\b/i.test(raw),
+        phamVi: /(?:^|\n)\s*(?:4\.|IV\.|Phần\s+4)?\s*(?:Đánh\s+giá\s+)?[Pp]hạm\s+vi\s+ảnh\s+hưởng/i.test(raw)
+      };
+
+      const matchedSectionsCount = Object.values(p2Sections).filter(Boolean).length;
+      const missingSections = [];
+      if (!p2Sections.thucTrang) missingSections.push("1. Thực trạng");
+      if (!p2Sections.noiDung) missingSections.push("2. Nội dung sáng kiến");
+      if (!p2Sections.hieuQua) missingSections.push("3. Hiệu quả mang lại");
+      if (!p2Sections.phamVi) missingSections.push("4. Đánh giá phạm vi ảnh hưởng của Sáng kiến");
+
+      // Phân loại cuối cùng:
+      const isAdministrativeDoc = (adminScore >= 3) && (!hasPhuLuc2Header && matchedSectionsCount < 2);
+      const isOtherAppendix = !hasPhuLuc2Header && matchedSectionsCount < 2 &&
+        /(ĐƠN\s+YÊU\s+CẦU\s+CÔNG\s+NHẬN\s+SÁNG\s+KIẾN|DANH\s+SÁCH\s+SÁNG\s+KIẾN|BÁO\s+CÁO\s+TÓM\s+TẮT|GIẤY\s+CHỨNG\s+NHẬN\s+SÁNG\s+KIẾN)/i.test(head);
+
+      let status = 'valid_p2';
+      if (isAdministrativeDoc) {
+        status = 'admin_doc';
+      } else if (isOtherAppendix) {
+        status = 'wrong_appendix';
+      } else if (!hasPhuLuc2Header || missingSections.length > 0) {
+        status = 'incomplete_p2';
+      }
+
+      return {
+        status,
+        adminScore,
+        adminReasons,
+        hasPhuLuc2Header,
+        hasTenSangKien,
+        hasTacGia,
+        p2Sections,
+        matchedSectionsCount,
+        missingSections
+      };
+    }
+
+    function renderDocTypeAlertBanner(res) {
+      const banner = document.getElementById('docTypeAlertBanner');
+      const icon = document.getElementById('docTypeAlertIcon');
+      const title = document.getElementById('docTypeAlertTitle');
+      const badge = document.getElementById('docTypeAlertBadge');
+      const body = document.getElementById('docTypeAlertBody');
+      const actions = document.getElementById('docTypeAlertActions');
+
+      banner.classList.remove('hidden');
+
+      if (res.status === 'admin_doc') {
+        banner.className = "mt-4 p-4 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-950 text-xs shadow-sm";
+        icon.innerHTML = '<i class="fa-solid fa-octagon-exclamation text-rose-600"></i>';
+        title.innerText = "CẢNH BÁO: ĐÂY LÀ VĂN BẢN HÀNH CHÍNH THÔNG THƯỜNG (NĐ 30/2020/NĐ-CP) — KHÔNG PHẢI SÁNG KIẾN KINH NGHIỆM!";
+        badge.className = "text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-rose-600 text-white";
+        badge.innerText = "BỊ TỪ CHỐI CHẤM TỰ ĐỘNG";
+        body.innerHTML = `
+          <p class="font-semibold">Hệ thống phát hiện tệp tải lên mang thể thức văn bản hành chính thông thường theo Nghị định 30/2020/NĐ-CP và không đúng cấu trúc <strong>Phụ lục 2 (Bản mô tả nội dung cơ bản của sáng kiến)</strong>:</p>
+          <ul class="list-disc pl-5 space-y-0.5 text-rose-900">
+            ${res.adminReasons.map(r => `<li>${r}</li>`).join('')}
+          </ul>
+          <p class="pt-1"><strong>Yêu cầu:</strong> Vui lòng tải lên đúng tệp <strong>Bản mô tả sáng kiến theo Mẫu Phụ lục 2</strong> của UBND phường Hai Bà Trưng (gồm đủ 4 mục: <em>1. Thực trạng; 2. Nội dung sáng kiến; 3. Hiệu quả mang lại; 4. Đánh giá phạm vi ảnh hưởng của Sáng kiến</em>).</p>
+        `;
+        actions.classList.remove('hidden');
+      } else if (res.status === 'wrong_appendix') {
+        banner.className = "mt-4 p-4 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-950 text-xs shadow-sm";
+        icon.innerHTML = '<i class="fa-solid fa-file-circle-exclamation text-amber-600"></i>';
+        title.innerText = "LƯU Ý: TỆP NÀY KHÔNG PHẢI MẪU PHỤ LỤC 2 (BẢN MÔ TẢ SÁNG KIẾN)";
+        badge.className = "text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-amber-600 text-white";
+        badge.innerText = "SAI MẪU PHỤ LỤC";
+        body.innerHTML = `
+          <p>Tệp tải lên có dấu hiệu là <strong>Đơn yêu cầu (Phụ lục 1), Danh sách (Phụ lục 3) hoặc Báo cáo tóm tắt (Phụ lục 4)</strong>. Để chấm điểm chính xác theo Rubric, vui lòng tải lên <strong>Bản mô tả nội dung cơ bản của sáng kiến (Mẫu Phụ lục 2)</strong>.</p>
+        `;
+        actions.classList.remove('hidden');
+      } else if (res.status === 'incomplete_p2') {
+        banner.className = "mt-4 p-3.5 rounded-xl border-2 border-amber-400 bg-amber-50/80 text-amber-950 text-xs shadow-sm";
+        icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-600"></i>';
+        title.innerText = "CẢNH BÁO THỂ THỨC: CHƯA ĐẦY ĐỦ CẤU TRÚC MẪU PHỤ LỤC 2";
+        badge.className = "text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-amber-500 text-white";
+        badge.innerText = `Đạt ${res.matchedSectionsCount}/4 mục Phụ lục 2`;
+        body.innerHTML = `
+          <p>Hồ sơ sáng kiến cần trình bày theo đúng <strong>Mẫu Phụ lục 2</strong> của UBND phường Hai Bà Trưng. Các mục đang thiếu hoặc đặt tiêu đề chưa chuẩn:</p>
+          <p class="font-semibold text-amber-900">• ${res.missingSections.length > 0 ? res.missingSections.join(' | ') : 'Thiếu dòng tiêu đề "BẢN MÔ TẢ NỘI DUNG CƠ BẢN CỦA SÁNG KIẾN" / "Phụ lục 2"'}</p>
+        `;
+        actions.classList.add('hidden');
+      } else {
+        banner.className = "mt-4 p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs";
+        icon.innerHTML = '<i class="fa-solid fa-file-circle-check text-emerald-600"></i>';
+        title.innerText = "HỢP LỆ: ĐÚNG FORM MẪU PHỤ LỤC 2 (BẢN MÔ TẢ SÁNG KIẾN)";
+        badge.className = "text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-600 text-white";
+        badge.innerText = "Đủ 4/4 mục Phụ lục 2";
+        body.innerHTML = '<p>Tệp đã đáp ứng cấu trúc chuẩn Phụ lục 2 (<em>1. Thực trạng; 2. Nội dung sáng kiến; 3. Hiệu quả mang lại; 4. Đánh giá phạm vi ảnh hưởng của Sáng kiến</em>).</p>';
+        actions.classList.add('hidden');
+      }
+    }
+
+    function forceRunAssessmentAnyway() {
+      bypassDocTypeFilter = true;
+      runAutomatedAssessment();
+    }
+
+    async function runAutomatedAssessment(fileName = "") {
+      const text = document.getElementById('docContentArea').value;
+      if (!text || text.trim().length < 20) {
+        alert("Vui lòng nạp file hoặc dán nội dung báo cáo để phân tích và chấm điểm.");
+        return;
+      }
+
+      // Kiểm tra phân loại văn bản hành chính (NĐ 30/2020/NĐ-CP) & Form Phụ lục 2
+      lastValidationResult = analyzeDocumentTypeAndTemplate(text);
+      renderDocTypeAlertBanner(lastValidationResult);
+
+      if ((lastValidationResult.status === 'admin_doc' || lastValidationResult.status === 'wrong_appendix') && !bypassDocTypeFilter) {
+        document.querySelectorAll("input[type='range']").forEach(s => s.value = 0);
+        updateAllSliderDisplays();
+        recalculateMatrix();
+        const rankBadge = document.getElementById('finalRankBadge');
+        if (rankBadge) {
+          rankBadge.innerText = lastValidationResult.status === 'admin_doc'
+            ? "KHÔNG PHẢI SÁNG KIẾN (VĂN BẢN HÀNH CHÍNH NĐ 30/2020)"
+            : "SAI MẪU HỒ SƠ (CẦN NỘP MẪU PHỤ LỤC 2)";
+          rankBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-700 text-white shadow-sm";
+        }
+        document.getElementById('councilRemarksBox').value =
+          "CẢNH BÁO TỪ BỘ LỌC HỒ SƠ:\n" +
+          (lastValidationResult.status === 'admin_doc'
+            ? "Tệp tải lên là VĂN BẢN HÀNH CHÍNH THÔNG THƯỜNG theo Nghị định 30/2020/NĐ-CP, không phải Bản mô tả sáng kiến kinh nghiệm.\nDấu hiệu phát hiện:\n- " + lastValidationResult.adminReasons.join("\n- ")
+            : "Tệp tải lên không phải Mẫu Phụ lục 2 (Bản mô tả nội dung cơ bản của sáng kiến).") +
+          "\n\nĐề nghị kiểm tra và tải lên đúng file Bản mô tả sáng kiến theo Mẫu Phụ lục 2 (gồm đủ 4 mục: 1. Thực trạng; 2. Nội dung sáng kiến; 3. Hiệu quả mang lại; 4. Đánh giá phạm vi ảnh hưởng của Sáng kiến).";
+        return;
+      }
+      bypassDocTypeFilter = false;
+
+      const lower = text.toLowerCase();
+      extractedEvidenceList = [];
+      missingEvidenceList = [];
+      riskAlertsList = [];
+
+      extractMetadataFromText(text, fileName);
+
+      const metricRegex = /\b\d+([.,]\d+)?\s*(%|phần trăm|triệu đồng|tỷ đồng|nghìn đồng|giờ|ngày|tuần|tháng|hồ sơ|lượt|người|vụ|văn bản|mẫu|điểm)\b/gi;
+      const metricMatches = text.match(metricRegex) || [];
+      const uniqueMetrics = [...new Set(metricMatches.map(m => m.trim()))].slice(0, 8);
+
+      uniqueMetrics.forEach(m => {
+        const safeEsc = m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const quote = extractSentenceContaining(text, new RegExp(safeEsc, 'i'));
+        extractedEvidenceList.push({
+          type: 'Số liệu',
+          text: quote ? `"${m}" — ${quote}` : `Chỉ số định lượng: "${m}"`
+        });
+      });
+
+      const imageCaptionMatches = text.match(/(?:Hình\s*\d+|Ảnh\s*\d+|Biểu\s*đồ\s*\d+|Sơ\s*đồ\s*\d+|Ảnh\s+minh\s+họa|Hình\s+ảnh\s+minh\s+chứng|Phụ\s+lục\s+hình\s+ảnh)[^\n\r]{0,90}/gi) || [];
+      const uniqueImageCaptions = [...new Set(imageCaptionMatches.map(s => s.trim()))].slice(0, 6);
+      const totalImagesFound = Math.max(embeddedDocxImageCount, uniqueImageCaptions.length);
+
+      if (embeddedDocxImageCount > 0) {
+        extractedEvidenceList.push({
+          type: 'Hình ảnh',
+          text: `Phát hiện ${embeddedDocxImageCount} hình ảnh nhúng trực tiếp trong tệp Word (.docx).`
+        });
+      }
+      uniqueImageCaptions.forEach(cap => {
+        extractedEvidenceList.push({
+          type: 'Hình ảnh',
+          text: `Chú thích hình ảnh: "${cap}"`
+        });
+      });
+
+      const urlMatches = text.match(/https?:\/\/[^\s<>"'\)\]]+/gi) || [];
+      const cleanUrls = [...new Set(urlMatches.map(u => u.replace(/[.,;]+$/, '')))].slice(0, 8);
+      cleanUrls.forEach(u => {
+        extractedEvidenceList.push({
+          type: 'Đường link',
+          text: u
+        });
+      });
+
+      const applyQuote = extractSentenceContaining(text, /(áp dụng|triển khai|vận hành|thí điểm|thực hiện)/i);
+      if (applyQuote) {
+        extractedEvidenceList.push({ type: 'Áp dụng', text: applyQuote });
+      }
+
+      const hasBeforeAfterComparison = /(trước đây|trước khi|so với trước|giảm từ|tăng từ|rút ngắn từ|từ .{1,25} xuống)/i.test(lower);
+
+      proofSummary = {
+        numbers: uniqueMetrics.length,
+        images: totalImagesFound,
+        links: cleanUrls.length,
+        hasBeforeAfter: hasBeforeAfterComparison
+      };
+      updateProofSummaryUI();
+
+      if (uniqueMetrics.length === 0) {
+        missingEvidenceList.push("Thiếu số liệu định lượng cụ thể (thời gian, chi phí, số lượng hồ sơ/lượt tiếp cận, tỷ lệ) để kiểm chứng hiệu quả.");
+      } else if (!hasBeforeAfterComparison) {
+        missingEvidenceList.push("Có nêu số liệu kết quả nhưng chưa thấy câu so sánh đối chiếu rõ ràng giữa giai đoạn trước và sau khi áp dụng.");
+      }
+
+      if (totalImagesFound === 0) {
+        missingEvidenceList.push("Chưa thấy hình ảnh minh chứng (ảnh chụp giao diện, quy trình, hoạt động triển khai hoặc phụ lục hình ảnh) trong bản Word.");
+      }
+
+      if (cleanUrls.length === 0) {
+        missingEvidenceList.push("Chưa thấy đường link minh chứng trực tuyến (link sản phẩm, biểu mẫu, hệ thống hoặc tài liệu đối chiếu) trong bản Word.");
+      }
+
+      const hasNoveltyComparison = /(khác với|so với cách làm|khắc phục hạn chế|thay thế|điểm mới|khác biệt)/i.test(lower);
+      if (!hasNoveltyComparison) {
+        missingEvidenceList.push("Chưa làm rõ điểm khác biệt/cải tiến của giải pháp so với cách làm hoặc quy trình hiện hành.");
+      }
+
+      const hasReplicationGuide = /(nhân rộng|chuyển giao|phổ biến|hướng dẫn|quy trình|chi phí)/i.test(lower);
+      if (!hasReplicationGuide) {
+        missingEvidenceList.push("Chưa nêu rõ điều kiện, quy trình hoặc mức độ thuận lợi khi chuyển giao, nhân rộng cho đơn vị khác.");
+      }
+
+      let s1_1 = 4;
+      let r1_1 = hasNoveltyComparison
+        ? "Có đối chiếu điểm mới/cải tiến so với cách làm cũ nhưng phần phân tích ranh giới trùng lặp còn khái quát (trừ 2đ)."
+        : "Chưa đối chiếu rõ sự khác biệt của giải pháp so với cách làm/giải pháp trước đây (-6đ theo Rubric 1.1).";
+      if (hasNoveltyComparison && /(chưa trùng lặp|không trùng|khác biệt|cải tiến)/i.test(lower)) {
+        s1_1 = 8;
+        r1_1 = "Có nêu sự khác biệt và cải tiến so với cách làm trước đây; cần đối chiếu nguồn thực tế để khẳng định mức trùng lặp (8/10đ).";
+      }
+      setCriterionSlider('c1_1', s1_1, r1_1);
+
+      let s1_2 = 5;
+      let r1_2 = /(nội bộ|thí điểm|chưa công bố|chưa phổ biến)/i.test(lower)
+        ? "Hồ sơ có đề cập phạm vi triển khai/nội bộ; cần đối chiếu nguồn công khai để xác định mức độ chưa bộc lộ (7/10đ)."
+        : "Chưa làm rõ mức độ chưa bị bộc lộ công khai đến mức có thể làm theo ngay (-5đ theo Rubric 1.2).";
+      if (/(nội bộ|thí điểm|chưa công bố|chưa phổ biến)/i.test(lower)) s1_2 = 7;
+      setCriterionSlider('c1_2', s1_2, r1_2);
+
+      let s1_3 = 4;
+      let r1_3 = /(tự nghiên cứu|tự xây dựng|tự thiết kế|chủ động xây dựng|chủ động thiết kế)/i.test(lower)
+        ? "Có thể hiện yếu tố chủ động nghiên cứu/thiết kế; trừ 1đ do cần tách bạch rõ hơn phần tự làm với công cụ/mẫu có sẵn (7/8đ)."
+        : "Chưa thể hiện rõ cấu phần do tác giả tự nghiên cứu/thiết kế tách biệt với cách làm thông thường (-4đ theo Rubric 1.3).";
+      if (/(tự nghiên cứu|tự xây dựng|tự thiết kế|chủ động xây dựng|chủ động thiết kế)/i.test(lower)) s1_3 = 7;
+      setCriterionSlider('c1_3', s1_3, r1_3);
+
+      let s1_4 = 3;
+      let r1_4 = /(vượt lên|vượt quy chuẩn|đổi mới|cải tiến quy trình|rút ngắn)/i.test(lower)
+        ? "Có yếu tố cải tiến/đổi mới cách thức thực hiện so với thông lệ (5/7đ)."
+        : "Chưa làm rõ điểm vượt lên quy trình/quy chuẩn thực hiện thông thường (-4đ theo Rubric 1.4).";
+      if (/(vượt lên|vượt quy chuẩn|đổi mới|cải tiến quy trình|rút ngắn)/i.test(lower)) s1_4 = 5;
+      setCriterionSlider('c1_4', s1_4, r1_4);
+
+      let s2_1 = 5;
+      let r2_1 = /(đã áp dụng|áp dụng từ|triển khai|vận hành|thí điểm)/i.test(lower)
+        ? (uniqueMetrics.length > 0
+            ? "Có thông tin áp dụng/triển khai và ghi nhận số liệu kết quả thực tế (10/12đ)."
+            : "Có nêu việc áp dụng/triển khai nhưng thiếu số liệu định lượng minh chứng kết quả vận hành (-4đ).")
+        : "Chưa thể hiện rõ việc đã áp dụng hoặc thử nghiệm có kết quả thực tế (-7đ theo Rubric 2.1).";
+      if (/(đã áp dụng|áp dụng từ|triển khai|vận hành|thí điểm)/i.test(lower) && uniqueMetrics.length > 0) s2_1 = 10;
+      else if (/(đã áp dụng|áp dụng từ|triển khai|vận hành|thí điểm)/i.test(lower)) s2_1 = 8;
+      setCriterionSlider('c2_1', s2_1, r2_1);
+
+      let s2_2 = 5;
+      let r2_2 = /(phù hợp|chức năng|nhiệm vụ|điều kiện|hạ tầng|nguồn lực)/i.test(lower)
+        ? "Có gắn với chức năng, nhiệm vụ và điều kiện thực tế tại đơn vị (7/8đ)."
+        : "Chưa phân tích rõ sự tương thích với chức năng, nhiệm vụ và điều kiện nguồn lực thực tế (-3đ theo Rubric 2.2).";
+      if (/(phù hợp|chức năng|nhiệm vụ|điều kiện|hạ tầng|nguồn lực)/i.test(lower)) s2_2 = 7;
+      setCriterionSlider('c2_2', s2_2, r2_2);
+
+      let s2_3 = 4;
+      let r2_3 = hasReplicationGuide
+        ? "Có đề cập khả năng chuyển giao/nhân rộng; trừ 2đ do cần làm rõ quy trình hoặc điều kiện áp dụng cho đơn vị khác (8/10đ)."
+        : "Chưa nêu rõ khả năng chuyển giao, phổ biến hoặc nhân rộng sang các bộ phận/đơn vị tương đương (-6đ theo Rubric 2.3).";
+      if (hasReplicationGuide) s2_3 = 8;
+      setCriterionSlider('c2_3', s2_3, r2_3);
+
+      let s3_1 = 4;
+      let r3_1 = "";
+      if (uniqueMetrics.length >= 2 && hasBeforeAfterComparison) {
+        s3_1 = 11;
+        r3_1 = `Có số liệu định lượng (${uniqueMetrics.slice(0, 3).join(", ")}) và có so sánh trước/sau áp dụng (11/12đ).`;
+      } else if (uniqueMetrics.length >= 1) {
+        s3_1 = 8;
+        r3_1 = `Có số liệu định lượng (${uniqueMetrics.slice(0, 3).join(", ")}) nhưng thiếu đối chiếu rõ ràng trước/sau khi áp dụng (-4đ).`;
+      } else {
+        s3_1 = 4;
+        r3_1 = "Thiếu số liệu định lượng đo lường năng suất, thời gian, chi phí hoặc cải cách công vụ (-8đ).";
+      }
+      setCriterionSlider('c3_1', s3_1, r3_1);
+
+      let s3_2 = 5;
+      let r3_2 = /(người dân|công dân|hài lòng|cải cách|chuyển đổi số|văn minh|quản lý)/i.test(lower)
+        ? (uniqueMetrics.length > 0
+            ? "Có đề cập hiệu quả xã hội/quản lý hành chính kèm số liệu tham chiếu (8/10đ)."
+            : "Có nêu hiệu quả xã hội/quản lý hành chính nhưng chưa có chỉ số đo lường cụ thể (-3đ).")
+        : "Chưa làm rõ hiệu quả xã hội hoặc quản lý hành chính (-5đ).";
+      if (/(người dân|công dân|hài lòng|cải cách|chuyển đổi số|văn minh|quản lý)/i.test(lower) && uniqueMetrics.length > 0) s3_2 = 8;
+      else if (/(người dân|công dân|hài lòng|cải cách|chuyển đổi số|văn minh|quản lý)/i.test(lower)) s3_2 = 7;
+      setCriterionSlider('c3_2', s3_2, r3_2);
+
+      evaluateCriterion3_3Combined();
+
+      updateDuplicateStatusUI();
+      renderEvidencePanels();
+      validateTimeLimit();
+      recalculateMatrix();
+      showScanResultBanner();
+      generateDetailedRemarks();
+
+      await autoCheckDuplicateViaApi();
+    }
+
+    function setCriterionSlider(key, val, reason) {
+      const sliderMap = {
+        c1_1: 'c1_sub1', c1_2: 'c1_sub2', c1_3: 'c1_sub3', c1_4: 'c1_sub4',
+        c2_1: 'c2_sub1', c2_2: 'c2_sub2', c2_3: 'c2_sub3',
+        c3_1: 'c3_sub1', c3_2: 'c3_sub2', c3_3: 'c3_sub3'
+      };
+      const slider = document.getElementById(sliderMap[key]);
+      if (slider) slider.value = val;
+      const display = document.getElementById(`val_${key}`);
+      if (display) display.innerText = val;
+      const rBox = document.getElementById(`reason_${key}`);
+      if (rBox) rBox.innerText = reason;
+    }
+
+    function onScoreSliderChange(key) {
+      const sliderMap = {
+        c1_1: 'c1_sub1', c1_2: 'c1_sub2', c1_3: 'c1_sub3', c1_4: 'c1_sub4',
+        c2_1: 'c2_sub1', c2_2: 'c2_sub2', c2_3: 'c2_sub3',
+        c3_1: 'c3_sub1', c3_2: 'c3_sub2', c3_3: 'c3_sub3'
+      };
+      const val = parseInt(document.getElementById(sliderMap[key]).value) || 0;
+      document.getElementById(`val_${key}`).innerText = val;
+
+      const max = CRITERIA_CONFIG[key].max;
+      const rBox = document.getElementById(`reason_${key}`);
+      if (val === max) {
+        rBox.innerText = `Đạt ${val}/${max}đ: Đáp ứng đầy đủ mức tối đa theo Rubric và hồ sơ minh chứng.`;
+      } else if (val === 0) {
+        rBox.innerText = `Đạt 0/${max}đ (Trừ ${max}đ): Không đạt tiêu chí hoặc không có cơ sở chứng minh.`;
+      } else {
+        rBox.innerText = `Đạt ${val}/${max}đ (Trừ ${max - val}đ): Chưa đạt mức tối đa theo Rubric, cần bổ sung thêm dẫn chứng/minh chứng đối chiếu.`;
+      }
+
+      recalculateMatrix();
+      generateDetailedRemarks();
+    }
+
+    function updateAllSliderDisplays() {
+      Object.keys(CRITERIA_CONFIG).forEach(key => {
+        const sliderMap = {
+          c1_1: 'c1_sub1', c1_2: 'c1_sub2', c1_3: 'c1_sub3', c1_4: 'c1_sub4',
+          c2_1: 'c2_sub1', c2_2: 'c2_sub2', c2_3: 'c2_sub3',
+          c3_1: 'c3_sub1', c3_2: 'c3_sub2', c3_3: 'c3_sub3'
+        };
+        const slider = document.getElementById(sliderMap[key]);
+        if (slider) {
+          document.getElementById(`val_${key}`).innerText = slider.value;
+        }
+      });
+    }
+
+    function renderEvidencePanels() {
+      const metricsBox = document.getElementById('extractedMetricsList');
+      const missingBox = document.getElementById('missingEvidenceList');
+      const alertsBox = document.getElementById('riskAlertsList');
+      const badge = document.getElementById('extractedMetricCount');
+
+      badge.innerText = `${extractedEvidenceList.length} minh chứng`;
+
+      if (extractedEvidenceList.length === 0) {
+        metricsBox.innerHTML = '<p class="text-amber-700 italic">Chưa trích xuất được số liệu, hình ảnh, đường link hoặc câu dẫn minh chứng từ văn bản.</p>';
+      } else {
+        metricsBox.innerHTML = extractedEvidenceList.map(ev => {
+          const tagColor = ev.type === 'Hình ảnh'
+            ? 'bg-purple-700 text-white'
+            : ev.type === 'Đường link'
+              ? 'bg-teal-700 text-white'
+              : ev.type === 'Áp dụng'
+                ? 'bg-indigo-700 text-white'
+                : 'bg-blue-700 text-white';
+          return `
+            <div class="flex items-start gap-1.5 p-1.5 rounded bg-blue-50/80 border border-blue-100 text-slate-800">
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${tagColor} whitespace-nowrap mt-0.5">${ev.type}</span>
+              <span class="leading-snug break-all">${ev.text}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (missingEvidenceList.length === 0) {
+        missingBox.innerHTML = '<p class="text-emerald-700 font-medium">Các nhóm minh chứng chính đều đã xuất hiện trong hồ sơ.</p>';
+      } else {
+        missingBox.innerHTML = missingEvidenceList.map(m => `
+          <div class="p-1.5 rounded bg-amber-50 border border-amber-200 text-amber-950 leading-snug">• ${m}</div>
+        `).join('');
+      }
+
+      if (riskAlertsList.length === 0) {
+        alertsBox.innerHTML = '<p class="text-emerald-700 font-medium">Đã ghi nhận kết quả đối soát trùng lặp.</p>';
+      } else {
+        alertsBox.innerHTML = riskAlertsList.map(a => {
+          const cls = a.includes("Có trùng lặp")
+            ? "bg-rose-50 border-rose-200 text-rose-900"
+            : a.includes("Khá trùng lặp")
+              ? "bg-amber-50 border-amber-200 text-amber-950"
+              : a.includes("Không trùng lặp")
+                ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                : "bg-slate-50 border-slate-200 text-slate-800";
+          return `<div class="p-1.5 rounded border ${cls} leading-snug">• ${a}</div>`;
+        }).join('');
+      }
+    }
+
+    function showScanResultBanner() {
+      const banner = document.getElementById('quickScanBanner');
+      const details = document.getElementById('scanDetailsText');
+      const badge = document.getElementById('scanComplianceBadge');
+      const icon = document.getElementById('scanStatusIcon');
+      banner.classList.remove('hidden');
+
+      const wordCount = document.getElementById('docContentArea').value.trim().split(/\s+/).length;
+      const title = document.getElementById('infoTitle').value.trim();
+      const author = document.getElementById('infoAuthor').value.trim();
+      const dept = document.getElementById('infoDepartment').value.trim();
+
+      let notes = [];
+      notes.push(`• <strong>Tên sáng kiến nhận diện:</strong> ${title || "Chưa rõ"}`);
+      notes.push(`• <strong>Tác giả chính & Đơn vị:</strong> ${author || "Chưa rõ"} — ${dept || "Chưa rõ đơn vị"}`);
+      notes.push(`• <strong>Dung lượng & Minh chứng:</strong> ${wordCount.toLocaleString()} từ (~${(wordCount/350).toFixed(1)} trang A4) | ${proofSummary.numbers} số liệu, ${proofSummary.images} hình ảnh, ${proofSummary.links} đường link.`);
+
+      badge.innerText = "Đã Phân Tích";
+      badge.className = "text-[11px] px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800";
+      icon.className = "fa-solid fa-circle-check text-emerald-600 text-base";
+      details.innerHTML = notes.join("<br>");
+    }
+
+    function recalculateMatrix() {
+      if (currentMode !== 'standard') return;
+
+      const s1 = (parseInt(document.getElementById('c1_sub1').value) || 0) +
+                 (parseInt(document.getElementById('c1_sub2').value) || 0) +
+                 (parseInt(document.getElementById('c1_sub3').value) || 0) +
+                 (parseInt(document.getElementById('c1_sub4').value) || 0);
+      document.getElementById('scoreDisplayC1').innerText = s1;
+
+      const s2 = (parseInt(document.getElementById('c2_sub1').value) || 0) +
+                 (parseInt(document.getElementById('c2_sub2').value) || 0) +
+                 (parseInt(document.getElementById('c2_sub3').value) || 0);
+      document.getElementById('scoreDisplayC2').innerText = s2;
+
+      const s3 = (parseInt(document.getElementById('c3_sub1').value) || 0) +
+                 (parseInt(document.getElementById('c3_sub2').value) || 0) +
+                 (parseInt(document.getElementById('c3_sub3').value) || 0);
+      document.getElementById('scoreDisplayC3').innerText = s3;
+
+      const total = s1 + s2 + s3;
+      document.getElementById('finalScoreDisplay').innerText = total;
+
+      const rankBadge = document.getElementById('finalRankBadge');
+      if (total >= 85) {
+        rankBadge.innerText = "XUẤT SẮC (Đủ chuẩn khen thưởng cấp Thành phố)";
+        rankBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm";
+      } else if (total >= 70) {
+        rankBadge.innerText = "TỐT / KHÁ (Đạt chuẩn Sáng kiến cấp cơ sở)";
+        rankBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white shadow-sm";
+      } else if (total >= 50) {
+        rankBadge.innerText = "ĐẠT (Mức cơ sở - Cần tiếp tục hoàn thiện)";
+        rankBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-600 text-white shadow-sm";
+      } else {
+        rankBadge.innerText = "KHÔNG ĐẠT (Chưa đủ điều kiện công nhận)";
+        rankBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white shadow-sm";
+      }
+    }
+
+    function evaluateSpecialMode() {
+      const c1 = document.getElementById('specCond1').checked;
+      const c2 = document.getElementById('specCond2').checked;
+      const isQualified = c1 && c2;
+
+      const scoreDisplay = document.getElementById('finalScoreDisplay');
+      const rankBadge = document.getElementById('finalRankBadge');
+
+      if (isQualified) {
+        scoreDisplay.innerText = "100";
+        rankBadge.innerText = "ĐỦ ĐIỀU KIỆN ĐẶC CÁCH CÔNG NHẬN SÁNG KIẾN";
+        rankBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-purple-600 text-white shadow-sm";
+        document.getElementById('councilRemarksBox').value = "Đề tài Nghiên cứu khoa học đáp ứng điều kiện đặc cách theo Quyết định số 116/2026/QĐ-UBND: Đã được nghiệm thu đạt chuẩn từ mức Đạt trở lên và đã đưa vào áp dụng thực tiễn mang lại hiệu quả rõ rệt.";
+      } else {
+        scoreDisplay.innerText = "0";
+        rankBadge.innerText = "CHƯA ĐỦ ĐIỀU KIỆN ĐẶC CÁCH";
+        rankBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500 text-white shadow-sm";
+        document.getElementById('councilRemarksBox').value = "Đề tài chưa đáp ứng đầy đủ các điều kiện đặc cách theo quy định hiện hành.";
+      }
+    }
+
+    function generateDetailedRemarks() {
+      if (currentMode === 'special') {
+        evaluateSpecialMode();
+        return;
+      }
+
+      const title = document.getElementById('infoTitle').value.trim() || "(Chưa rõ tên sáng kiến)";
+      const author = document.getElementById('infoAuthor').value.trim() || "(Chưa rõ tác giả chính)";
+      const s1 = parseInt(document.getElementById('scoreDisplayC1').innerText) || 0;
+      const s2 = parseInt(document.getElementById('scoreDisplayC2').innerText) || 0;
+      const s3 = parseInt(document.getElementById('scoreDisplayC3').innerText) || 0;
+      const total = s1 + s2 + s3;
+
+      const text = document.getElementById('docContentArea').value.trim();
+      const wordCount = text ? text.split(/\s+/).length : 0;
+      const note = document.getElementById('duplicateFindingNote').value.trim();
+      const dupLabel = duplicateStatus === 'none'
+        ? "Không trùng lặp"
+        : duplicateStatus === 'partial'
+          ? "Khá trùng lặp"
+          : duplicateStatus === 'exact'
+            ? "Có trùng lặp"
+            : "Chưa đối soát";
+
+      let report = [];
+      report.push("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM");
+      report.push("Độc lập - Tự do - Hạnh phúc");
+      report.push("--------------------------------");
+      report.push("PHIẾU ĐÁNH GIÁ, THẨM ĐỊNH SÁNG KIẾN CẤP CƠ SỞ NĂM 2026");
+      report.push(`Tên sáng kiến: ${title}`);
+      report.push(`Tác giả chính: ${author}\n`);
+
+      report.push("1. ĐỐI SOÁT TRÙNG LẶP & DẪN CHỨNG TRÍCH XUẤT (SỐ LIỆU - HÌNH ẢNH - ĐƯỜNG LINK):");
+      report.push(`  - Kết quả đối soát trùng lặp: ${dupLabel}${note ? ` (${note})` : ""}.`);
+      report.push(`  - Dung lượng & minh chứng nhận diện: ${wordCount.toLocaleString()} từ (~${(wordCount/350).toFixed(1)} trang A4) | ${proofSummary.numbers} số liệu, ${proofSummary.images} hình ảnh minh chứng, ${proofSummary.links} đường link minh chứng.`);
+
+      if (extractedEvidenceList.length > 0) {
+        report.push("  - Dẫn chứng cụ thể trích xuất từ hồ sơ:");
+        extractedEvidenceList.slice(0, 8).forEach(ev => {
+          report.push(`    + [${ev.type}] ${ev.text}`);
+        });
+      }
+
+      if (missingEvidenceList.length > 0) {
+        report.push("  - Điểm còn thiếu minh chứng / dẫn chứng cần kiểm chứng thêm:");
+        missingEvidenceList.forEach(m => report.push(`    + ${m}`));
+      }
+
+      report.push(`\n2. CHI TIẾT ĐIỂM ĐẠT, ĐIỂM TRỪ VÀ LÝ DO TRỪ ĐIỂM (TỔNG: ${total}/100 ĐIỂM):`);
+
+      function appendCriterionGroup(heading, scoreVal, maxGroup, keys) {
+        report.push(`\n* ${heading}: Đạt ${scoreVal}/${maxGroup} điểm (Trừ ${maxGroup - scoreVal} điểm)`);
+        keys.forEach(k => {
+          const mapId = {
+            c1_1: 'c1_sub1', c1_2: 'c1_sub2', c1_3: 'c1_sub3', c1_4: 'c1_sub4',
+            c2_1: 'c2_sub1', c2_2: 'c2_sub2', c2_3: 'c2_sub3',
+            c3_1: 'c3_sub1', c3_2: 'c3_sub2', c3_3: 'c3_sub3'
+          };
+          const val = parseInt(document.getElementById(mapId[k]).value) || 0;
+          const max = CRITERIA_CONFIG[k].max;
+          const deducted = max - val;
+          const reason = document.getElementById(`reason_${k}`).innerText;
+          report.push(`  - ${CRITERIA_CONFIG[k].name}: Đạt ${val}/${max} điểm | Trừ ${deducted} điểm.`);
+          report.push(`    Lý do & dẫn chứng: ${reason}`);
+        });
+      }
+
+      appendCriterionGroup("TIÊU CHÍ 1 - TÍNH MỚI VÀ TÍNH SÁNG TẠO", s1, 35, ['c1_1', 'c1_2', 'c1_3', 'c1_4']);
+      appendCriterionGroup("TIÊU CHÍ 2 - KHẢ NĂNG ÁP DỤNG VÀ NHÂN RỘNG", s2, 30, ['c2_1', 'c2_2', 'c2_3']);
+      appendCriterionGroup("TIÊU CHÍ 3 - HIỆU QUẢ THIẾT THỰC & MINH CHỨNG BẢN WORD", s3, 35, ['c3_1', 'c3_2', 'c3_3']);
+
+      report.push(`\n3. KẾT LUẬN ĐÁNH GIÁ:`);
+      if (total >= 85) {
+        report.push(`=> XẾP LOẠI: XUẤT SẮC (${total}/100 điểm, tổng trừ ${100 - total} điểm).`);
+      } else if (total >= 70) {
+        report.push(`=> XẾP LOẠI: TỐT / KHÁ (${total}/100 điểm, tổng trừ ${100 - total} điểm).`);
+      } else if (total >= 50) {
+        report.push(`=> XẾP LOẠI: ĐẠT (${total}/100 điểm, tổng trừ ${100 - total} điểm). Cần bổ sung thêm dẫn chứng/minh chứng theo các mục bị trừ điểm nêu trên.`);
+      } else {
+        report.push(`=> XẾP LOẠI: KHÔNG ĐẠT (${total}/100 điểm, tổng trừ ${100 - total} điểm). Chưa đạt mức điểm tối thiểu 50 điểm.`);
+      }
+
+      document.getElementById('councilRemarksBox').value = report.join('\n');
+    }
+
+    function sanitizeTsvCell(val) {
+      return String(val ?? '')
+        .replace(/\t/g, ' ')
+        .replace(/\r?\n+/g, ' | ')
+        .trim();
+    }
+
+    function buildConciseExcelRemark() {
+      if (currentMode === 'special') {
+        const c1 = document.getElementById('specCond1').checked;
+        const c2 = document.getElementById('specCond2').checked;
+        const notes = document.getElementById('specNotesInput').value.trim();
+        return (c1 && c2)
+          ? `Đủ điều kiện đặc cách đề tài NCKH theo Khoản 2 Điều 1 QĐ 116/2026/QĐ-UBND${notes ? ' (' + notes + ')' : ''}.`
+          : `Chưa đủ điều kiện đặc cách đề tài NCKH${notes ? ' (' + notes + ')' : ''}.`;
+      }
+
+      const items = [
+        { id: 'c1_sub1', label: '1.1', max: 10, reasonId: 'reason_c1_1' },
+        { id: 'c1_sub2', label: '1.2', max: 10, reasonId: 'reason_c1_2' },
+        { id: 'c1_sub3', label: '1.3', max: 8,  reasonId: 'reason_c1_3' },
+        { id: 'c1_sub4', label: '1.4', max: 7,  reasonId: 'reason_c1_4' },
+        { id: 'c2_sub1', label: '2.1', max: 12, reasonId: 'reason_c2_1' },
+        { id: 'c2_sub2', label: '2.2', max: 8,  reasonId: 'reason_c2_2' },
+        { id: 'c2_sub3', label: '2.3', max: 10, reasonId: 'reason_c2_3' },
+        { id: 'c3_sub1', label: '3.1', max: 12, reasonId: 'reason_c3_1' },
+        { id: 'c3_sub2', label: '3.2', max: 10, reasonId: 'reason_c3_2' },
+        { id: 'c3_sub3', label: '3.3', max: 13, reasonId: 'reason_c3_3' },
+      ];
+
+      const deductedParts = [];
+      items.forEach(it => {
+        const val = parseInt(document.getElementById(it.id).value) || 0;
+        const diff = it.max - val;
+        if (diff > 0) {
+          const r = document.getElementById(it.reasonId).innerText.trim();
+          deductedParts.push(`TC ${it.label} (-${diff}đ): ${r}`);
+        }
+      });
+
+      if (deductedParts.length === 0) {
+        return 'Đạt điểm tối đa tất cả các tiêu chí theo Rubric và hồ sơ minh chứng.';
+      }
+      return deductedParts.join(' ; ');
+    }
+
+    // =========================================================================
+    // ĐỒNG BỘ KẾT QUẢ CHẤM ĐIỂM TỰ ĐỘNG VỀ GOOGLE SHEETS (25 CỘT A → Y)
+    // =========================================================================
+    async function submitScoreToGoogleSheet() {
+      const statusBox = document.getElementById('sheetSubmitStatus');
+      const btn = document.getElementById('btnSubmitSheet');
+
+      if (!GOOGLE_SHEET_WEBAPP_URL || GOOGLE_SHEET_WEBAPP_URL.includes("DAN_LINK_WEB_APP")) {
+        alert("Bạn chưa dán đường link Web App của Google Apps Script vào biến GOOGLE_SHEET_WEBAPP_URL trong file HTML.");
+        return;
+      }
+
+      const evaluatorName = (document.getElementById('infoEvaluatorName')?.value || '').trim();
+      const title = document.getElementById('infoTitle').value.trim();
+      const author = document.getElementById('infoAuthor').value.trim();
+      const dept = document.getElementById('infoDepartment').value.trim();
+
+      if (!evaluatorName) {
+        alert("Vui lòng nhập Họ và tên Người đánh giá (Giám khảo) ở Mục 2 trước khi gửi điểm.");
+        document.getElementById('infoEvaluatorName').focus();
+        return;
+      }
+
+      if (!title) {
+        alert("Vui lòng nạp file sáng kiến hoặc nhập Tên sáng kiến trước khi gửi điểm.");
+        document.getElementById('infoTitle').focus();
+        return;
+      }
+
+      const dupNote = document.getElementById('duplicateFindingNote').value.trim();
+      const dupLabel = duplicateStatus === 'none'
+        ? 'Không trùng lặp'
+        : duplicateStatus === 'partial'
+          ? 'Khá trùng lặp'
+          : duplicateStatus === 'exact'
+            ? 'Có trùng lặp'
+            : 'Chưa đối soát';
+
+      const isSpecialQualified = currentMode === 'special'
+        && document.getElementById('specCond1').checked
+        && document.getElementById('specCond2').checked;
+
+      const c1_1 = currentMode === 'standard' ? (parseInt(document.getElementById('c1_sub1').value) || 0) : '';
+      const c1_2 = currentMode === 'standard' ? (parseInt(document.getElementById('c1_sub2').value) || 0) : '';
+      const c1_3 = currentMode === 'standard' ? (parseInt(document.getElementById('c1_sub3').value) || 0) : '';
+      const c1_4 = currentMode === 'standard' ? (parseInt(document.getElementById('c1_sub4').value) || 0) : '';
+      const sumC1 = currentMode === 'standard' ? (c1_1 + c1_2 + c1_3 + c1_4) : '';
+
+      const c2_1 = currentMode === 'standard' ? (parseInt(document.getElementById('c2_sub1').value) || 0) : '';
+      const c2_2 = currentMode === 'standard' ? (parseInt(document.getElementById('c2_sub2').value) || 0) : '';
+      const c2_3 = currentMode === 'standard' ? (parseInt(document.getElementById('c2_sub3').value) || 0) : '';
+      const sumC2 = currentMode === 'standard' ? (c2_1 + c2_2 + c2_3) : '';
+
+      const c3_1 = currentMode === 'standard' ? (parseInt(document.getElementById('c3_sub1').value) || 0) : '';
+      const c3_2 = currentMode === 'standard' ? (parseInt(document.getElementById('c3_sub2').value) || 0) : '';
+      const c3_3 = currentMode === 'standard' ? (parseInt(document.getElementById('c3_sub3').value) || 0) : '';
+      const sumC3 = currentMode === 'standard' ? (c3_1 + c3_2 + c3_3) : '';
+
+      const specialText = isSpecialQualified ? 'Đủ ĐK đặc cách' : 'Không';
+      const totalScore = isSpecialQualified ? 100 : (currentMode === 'standard' ? (sumC1 + sumC2 + sumC3) : 0);
+
+      let rankText = '';
+      if (isSpecialQualified) {
+        rankText = 'Đặc cách NCKH';
+      } else if (totalScore >= 85) {
+        rankText = 'Xuất sắc';
+      } else if (totalScore >= 70) {
+        rankText = 'Tốt / Khá';
+      } else if (totalScore >= 50) {
+        rankText = 'Đạt';
+      } else {
+        rankText = 'Không đạt';
+      }
+
+      const payload = {
+        title: title,
+        author: author || '(Chưa rõ)',
+        department: dept || '(Chưa rõ)',
+        evaluatorName: evaluatorName,
+        duplicateResult: dupNote ? `${dupLabel} — ${dupNote}` : dupLabel,
+        c1_1: c1_1, c1_2: c1_2, c1_3: c1_3, c1_4: c1_4, sumC1: sumC1,
+        c2_1: c2_1, c2_2: c2_2, c2_3: c2_3, sumC2: sumC2,
+        c3_1: c3_1, c3_2: c3_2, c3_3: c3_3, sumC3: sumC3,
+        specialText: specialText,
+        totalScore: totalScore,
+        rank: rankText,
+        wordEvidenceSummary: `${proofSummary.numbers} số liệu, ${proofSummary.images} hình ảnh, ${proofSummary.links} đường link`,
+        remarks: buildConciseExcelRemark()
+      };
+
+      const origBtnHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang gửi...</span>';
+      statusBox.classList.remove('hidden');
+      statusBox.className = "mt-3 text-xs px-3 py-2 rounded-lg border font-medium bg-blue-50 border-blue-200 text-blue-800";
+      statusBox.innerText = "Đang đồng bộ điểm thẩm định về Google Sheets...";
+
+      try {
+        const res = await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        let msg = `Đã đồng bộ thành công (${evaluatorName} — ${totalScore}/100 điểm — ${rankText}) về Google Sheets!`;
+        try {
+          const data = await res.json();
+          if (data && data.status === 'error') {
+            throw new Error(data.message || "Lỗi máy chủ Google Sheets");
+          }
+          if (data && data.rowNumber) {
+            msg = `Đã lưu thành công vào dòng số ${data.rowNumber} trên sheet Bang_Tong_Hop_Diem (Giám khảo: ${evaluatorName} — ${totalScore}/100 điểm — ${rankText}).`;
+          }
+        } catch (parseErr) {
+          if (parseErr.message && parseErr.message.includes("Lỗi máy chủ")) throw parseErr;
+        }
+
+        statusBox.className = "mt-3 text-xs px-3 py-2 rounded-lg border font-semibold bg-emerald-50 border-emerald-300 text-emerald-800";
+        statusBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> ${msg}`;
+      } catch (err) {
+        statusBox.className = "mt-3 text-xs px-3 py-2 rounded-lg border font-semibold bg-rose-50 border-rose-300 text-rose-800";
+        statusBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Không gửi được dữ liệu: ${err.message}. Vui lòng kiểm tra kết nối mạng hoặc quyền truy cập 'Bất kỳ ai' của Web App.`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origBtnHtml;
+      }
+    }
+
+    async function copyExcelRowForSummarySheet() {
+      const title = document.getElementById('infoTitle').value.trim();
+      const author = document.getElementById('infoAuthor').value.trim();
+      const dept = document.getElementById('infoDepartment').value.trim();
+      const evaluator = (document.getElementById('infoEvaluatorName')?.value || '').trim();
+
+      const dupLabel = duplicateStatus === 'none'
+        ? 'Không trùng lặp'
+        : duplicateStatus === 'partial'
+          ? 'Khá trùng lặp'
+          : duplicateStatus === 'exact'
+            ? 'Có trùng lặp'
+            : 'Chưa đối soát';
+
+      const isSpecialQualified = currentMode === 'special'
+        && document.getElementById('specCond1').checked
+        && document.getElementById('specCond2').checked;
+
+      // Cột B -> W (22 cột, bắt đầu từ cột B: Tên sáng kiến vì cột A là STT có sẵn)
+      // B: Tên sáng kiến | C: Tác giả | D: Đơn vị | E: Người đánh giá | F: Đối soát trùng lặp
+      // G: 1.1 | H: 1.2 | I: 1.3 | J: 1.4 | K: Tổng TC1 (=IF(COUNT(G...:J...)=0,"",SUM(G...:J...)))
+      // L: 2.1 | M: 2.2 | N: 2.3 | O: Tổng TC2
+      // P: 3.1 | Q: 3.2 | R: 3.3 | S: Tổng TC3
+      // T: Đặc cách NCKH ("Không" hoặc "Đủ ĐK đặc cách")
+      // U: Tổng điểm | V: Xếp loại | W: Lý do trừ điểm / Nhận xét nhanh
+      const c1_1 = currentMode === 'standard' ? (parseInt(document.getElementById('c1_sub1').value) || 0) : '';
+      const c1_2 = currentMode === 'standard' ? (parseInt(document.getElementById('c1_sub2').value) || 0) : '';
+      const c1_3 = currentMode === 'standard' ? (parseInt(document.getElementById('c1_sub3').value) || 0) : '';
+      const c1_4 = currentMode === 'standard' ? (parseInt(document.getElementById('c1_sub4').value) || 0) : '';
+
+      const c2_1 = currentMode === 'standard' ? (parseInt(document.getElementById('c2_sub1').value) || 0) : '';
+      const c2_2 = currentMode === 'standard' ? (parseInt(document.getElementById('c2_sub2').value) || 0) : '';
+      const c2_3 = currentMode === 'standard' ? (parseInt(document.getElementById('c2_sub3').value) || 0) : '';
+
+      const c3_1 = currentMode === 'standard' ? (parseInt(document.getElementById('c3_sub1').value) || 0) : '';
+      const c3_2 = currentMode === 'standard' ? (parseInt(document.getElementById('c3_sub2').value) || 0) : '';
+      const c3_3 = currentMode === 'standard' ? (parseInt(document.getElementById('c3_sub3').value) || 0) : '';
+
+      const sumC1 = currentMode === 'standard' ? (c1_1 + c1_2 + c1_3 + c1_4) : '';
+      const sumC2 = currentMode === 'standard' ? (c2_1 + c2_2 + c2_3) : '';
+      const sumC3 = currentMode === 'standard' ? (c3_1 + c3_2 + c3_3) : '';
+
+      const specialText = isSpecialQualified ? 'Đủ ĐK đặc cách' : 'Không';
+      const totalScore = isSpecialQualified ? 100 : (currentMode === 'standard' ? (sumC1 + sumC2 + sumC3) : 0);
+
+      let rankText = '';
+      if (isSpecialQualified) {
+        rankText = 'Đặc cách NCKH';
+      } else if (totalScore >= 85) {
+        rankText = 'Xuất sắc';
+      } else if (totalScore >= 70) {
+        rankText = 'Tốt / Khá';
+      } else if (totalScore >= 50) {
+        rankText = 'Đạt';
+      } else {
+        rankText = 'Không đạt';
+      }
+
+      const remarkText = buildConciseExcelRemark();
+
+      const rowCells = [
+        title, author, dept, evaluator, dupLabel,
+        c1_1, c1_2, c1_3, c1_4, sumC1,
+        c2_1, c2_2, c2_3, sumC2,
+        c3_1, c3_2, c3_3, sumC3,
+        specialText, totalScore, rankText, remarkText
+      ].map(sanitizeTsvCell);
+
+      const tsvRow = rowCells.join('\t');
+
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(tsvRow);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = tsvRow;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        alert('Đã sao chép dòng dữ liệu chuẩn Excel!\n\nCách dán vào file Excel:\n1. Mở sheet "Bang_Cham_Nhieu_SK".\n2. Chọn ô cột B (Tên sáng kiến) của dòng cần nhập (ví dụ: ô B7 hoặc B8).\n3. Nhấn Ctrl+V (hoặc Chuột phải -> Paste Values / Chỉ dán giá trị để giữ nguyên công thức tổng của Excel).');
+      } catch (err) {
+        prompt('Trình duyệt chặn tự động sao chép. Hãy nhấn Ctrl+C để copy chuỗi dưới đây và dán (Ctrl+V) vào ô cột B trên sheet Bang_Cham_Nhieu_SK:', tsvRow);
+      }
+    }
+
+    function exportEvaluationToWordDoc() {
+      const title = document.getElementById('infoTitle').value || "Sáng kiến kinh nghiệm";
+      const author = document.getElementById('infoAuthor').value || "Chưa có tên";
+      const dept = document.getElementById('infoDepartment').value || "Đơn vị thẩm định";
+      const evaluatorName = (document.getElementById('infoEvaluatorName')?.value || '').trim();
+      const totalScore = document.getElementById('finalScoreDisplay').innerText;
+      const rank = document.getElementById('finalRankBadge').innerText;
+      const dupText = document.getElementById('pDuplicateResult')?.innerText || document.getElementById('badgeDuplicateStatus').innerText;
+      const remarks = document.getElementById('councilRemarksBox').value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br/>');
+
+      const htmlContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+          <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+          <title>Phiếu Đánh Giá, Thẩm Định Sáng Kiến</title>
+          <style>
+            body { font-family: 'Times New Roman', Times, serif; font-size: 13pt; line-height: 1.35; color: #000000; }
+            table { width: 100%; border-collapse: collapse; margin-top: 12px; margin-bottom: 12px; font-family: 'Times New Roman', Times, serif; }
+            table, th, td { border: 1px solid #000000; }
+            th, td { padding: 6px; font-family: 'Times New Roman', Times, serif; }
+            .text-center { text-align: center; }
+            .font-bold { font-weight: bold; }
+            .uppercase { text-transform: uppercase; }
+          </style>
+        </head>
+        <body>
+          <table style="border: none; margin-bottom: 16px;">
+            <tr style="border: none;">
+              <td style="border: none; width: 45%; text-align: center;">
+             <p class="font-bold" style="margin:0; text-decoration: underline;">THẨM ĐỊNH CHUYÊN MÔN</p>
+              </td>
+              <td style="border: none; width: 55%; text-align: center;">
+                <p class="font-bold uppercase" style="margin:0;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+                <p class="font-bold" style="margin:0;">Độc lập - Tự do - Hạnh phúc</p>
+                <p style="margin:0; font-style: italic; font-size: 11.5pt;">Hà Nội, ngày ${new Date().getDate()} tháng ${new Date().getMonth()+1} năm ${new Date().getFullYear()}</p>
+              </td>
+            </tr>
+          </table>
+
+          <div style="text-align: center; margin-bottom: 16px;">
+            <h2 class="font-bold uppercase" style="margin:0; font-size: 15pt;">PHIẾU ĐÁNH GIÁ, THẨM ĐỊNH SÁNG KIẾN PHƯỜNG HAI BÀ TRƯNG</h2>
+            <p style="font-style: italic; margin-top: 4px; font-size: 11.5pt;">(Áp dụng theo Quyết định số 16/2023/QĐ-UBND và Quyết định số 116/2026/QĐ-UBND của UBND TP Hà Nội)</p>
+          </div>
+
+          <p><strong>1. Tên sáng kiến / đề tài:</strong> <em>${title}</em></p>
+          <p><strong>2. Tác giả chính:</strong> ${author}</p>
+          <p><strong>3. Đơn vị công tác:</strong> ${dept}</p>
+          <p><strong>4. Kết quả đối soát trùng lặp:</strong> ${dupText}</p>
+          <p><strong>5. Tổng điểm đánh giá:</strong> <strong>${totalScore} / 100 điểm</strong> — Xếp loại: <strong>${rank}</strong></p>
+
+          <h3 class="font-bold" style="margin-top: 16px; font-size: 13pt;">CHI TIẾT LÝ DO TRỪ ĐIỂM, DẪN CHỨNG CỤ THỂ VÀ NHẬN XÉT:</h3>
+          <div style="padding: 10px; border: 1px solid #666; font-family: 'Times New Roman', Times, serif; font-size: 12.5pt; line-height: 1.35;">
+            ${remarks}
+          </div>
+
+          <table style="border: none; margin-top: 32px;">
+            <tr style="border: none;">
+              <td style="border: none; width: 50%;"></td>
+              <td style="border: none; text-align: center; width: 50%;">
+                <p style="font-style: italic; font-size: 11.5pt; margin:0;">Hà Nội, ngày ${new Date().getDate()} tháng ${new Date().getMonth()+1} năm ${new Date().getFullYear()}</p>
+                <p class="font-bold uppercase" style="margin:2px 0 0 0;">NGƯỜI ĐÁNH GIÁ</p>
+                <p style="font-style: italic; font-size: 11pt; margin:0;">(Ký và ghi rõ họ tên)</p>
+                <br/><br/><br/>
+                <p class="font-bold" style="margin:0;">${evaluatorName}</p>
+              </td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const downloadLink = document.createElement("a");
+      document.body.appendChild(downloadLink);
+      downloadLink.href = url;
+      const safeName = title.substring(0, 30).replace(/[^a-zA-Z0-9à-ỹÀ-Ỹ]/g, "_");
+      downloadLink.download = `Phieu_Danh_Gia_${safeName}_2026.doc`;
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+      URL.revokeObjectURL(url);
+    }
+
+    function loadOfficialSample(type) {
+      if (type === 'sample_1') {
+        setAssessmentMode('standard');
+        embeddedDocxImageCount = 2;
+        const text = `CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+-------------------
+Phụ lục 2: BẢN MÔ TẢ NỘI DUNG CƠ BẢN CỦA SÁNG KIẾN
+
+Tên sáng kiến: Giải pháp số hóa quy trình tiếp nhận, giải quyết thủ tục hành chính và tra cứu qua mã QR tại Bộ phận Một cửa
+Tác giả chính: Nguyễn Văn An (Chức vụ: Chuyên viên Văn phòng - Thống kê)
+Đơn vị công tác: UBND phường Hai Bà Trưng, thành phố Hà Nội
+Thời điểm áp dụng lần đầu: 05/01/2026
+
+1. Thực trạng trước khi thực hiện sáng kiến:
+- Trước đây, việc tiếp nhận phản ánh và hồ sơ TTHC của công dân chủ yếu thực hiện thủ công qua sổ giấy, công chức phải hướng dẫn từng bước trực tiếp, dễ xảy ra tình trạng ùn ứ vào giờ cao điểm.
+- Thời gian trả kết quả thủ tục kéo dài, khó tra cứu tiến độ hồ sơ trực tuyến, gây bất tiện cho người dân.
+
+2. Nội dung sáng kiến và tính mới:
+- Đây là giải pháp do tác giả tự nghiên cứu, cải tiến lần đầu tiên được xây dựng và áp dụng thử nghiệm tại đơn vị, hoàn toàn không trùng lặp với các giải pháp trong đơn đã nộp trước đây.
+- Khắc phục triệt để hạn chế của quy trình giấy tờ thủ công, tạo kênh tra cứu trực quan và chưa từng bộc lộ công khai trên sách báo, mạng internet hoặc tài liệu kỹ thuật có thể sao chép ngay.
+- Sáng kiến vượt lên quy chuẩn thông thường, chưa được quy định thành tiêu chuẩn quy phạm bắt buộc nào của cấp trên, mang tính chủ động đổi mới sáng tạo cao của đơn vị.
+
+3. Hiệu quả mang lại:
+- Về công vụ và kinh tế: Nâng cao 45% năng suất lao động của công chức tiếp nhận, tiết kiệm 120 giờ làm việc mỗi tháng và giảm chi phí in ấn tài liệu ước tính 25 triệu đồng/năm. Rút ngắn thời gian giải quyết thủ tục hành chính từ 3 ngày xuống còn 1 ngày.
+- Về xã hội: Mức độ hài lòng của người dân đạt trên 98.5%, cải thiện rõ rệt văn minh công sở và thúc đẩy chuyển đổi số tại địa phương.
+- Hình ảnh minh chứng: Hình 1 - Giao diện bảng mã QR niêm yết tại Bộ phận Một cửa; Hình 2 - Thống kê lượt quét tra cứu thực tế trên hệ thống.
+- Đường link minh chứng sản phẩm trực tuyến: https://dichvucong.hanoi.gov.vn
+
+4. Đánh giá phạm vi ảnh hưởng của Sáng kiến:
+- Sáng kiến đã được đưa vào áp dụng thực tế tại Bộ phận Một cửa UBND phường từ ngày 05/01/2026 đến nay và vận hành ổn định, mang lại kết quả hết sức khả quan.
+- Rất phù hợp với chức năng, nhiệm vụ và điều kiện hạ tầng công nghệ thông tin sẵn có của đơn vị.
+- Có quy trình chuẩn hóa, giải pháp có khả năng chuyển giao và nhân rộng ra toàn phường và các cơ quan hành chính tương đương trên địa bàn quận.
+
+`;
+
+        document.getElementById('docContentArea').value = text;
+        updateDocCount();
+        runAutomatedAssessment();
+      }
+    }
+
+    function openPrintPreview() {
+      populatePrintData();
+      window.print();
+    }
+
+    function closePrintPreview() {
+      document.getElementById('printContainer').classList.add('hidden');
+    }
+
+    function populatePrintData() {
+      const title = document.getElementById('infoTitle').value || "(Chưa có tên sáng kiến)";
+      const author = document.getElementById('infoAuthor').value || "(Chưa có tên tác giả)";
+      const dept = document.getElementById('infoDepartment').value || "(Chưa có đơn vị)";
+      const applyDate = document.getElementById('infoApplyDate').value || "...";
+
+      document.getElementById('pTitle').innerText = title;
+      document.getElementById('pAuthor').innerText = author;
+      document.getElementById('pDepartment').innerText = dept;
+      document.getElementById('pApplyDate').innerText = applyDate;
+      const evalEl = document.getElementById('printEvaluatorName');
+      if (evalEl) evalEl.innerText = (document.getElementById('infoEvaluatorName')?.value || '').trim();
+      updateDuplicateStatusUI();
+
+      if (dept) document.getElementById('printUnitName').innerText = dept.toUpperCase();
+
+      const now = new Date();
+      document.getElementById('printDateString').innerText = `Hà Nội, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
+      document.getElementById('printSignDate').innerText = `Hà Nội, ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
+
+      document.getElementById('pScoreC1').innerText = document.getElementById('scoreDisplayC1').innerText;
+      document.getElementById('pScoreC1_1').innerText = document.getElementById('c1_sub1').value;
+      document.getElementById('pScoreC1_2').innerText = document.getElementById('c1_sub2').value;
+      document.getElementById('pScoreC1_3').innerText = document.getElementById('c1_sub3').value;
+      document.getElementById('pScoreC1_4').innerText = document.getElementById('c1_sub4').value;
+
+      document.getElementById('pScoreC2').innerText = document.getElementById('scoreDisplayC2').innerText;
+      document.getElementById('pScoreC2_1').innerText = document.getElementById('c2_sub1').value;
+      document.getElementById('pScoreC2_2').innerText = document.getElementById('c2_sub2').value;
+      document.getElementById('pScoreC2_3').innerText = document.getElementById('c2_sub3').value;
+
+      document.getElementById('pScoreC3').innerText = document.getElementById('scoreDisplayC3').innerText;
+      document.getElementById('pScoreC3_1').innerText = document.getElementById('c3_sub1').value;
+      document.getElementById('pScoreC3_2').innerText = document.getElementById('c3_sub2').value;
+      document.getElementById('pScoreC3_3').innerText = document.getElementById('c3_sub3').value;
+
+      document.getElementById('pTotalScore').innerText = document.getElementById('finalScoreDisplay').innerText;
+      document.getElementById('pGradeRank').innerText = document.getElementById('finalRankBadge').innerText;
+      document.getElementById('pRemarksContent').innerText = document.getElementById('councilRemarksBox').value;
+
+      document.getElementById('printContainer').classList.remove('hidden');
+    }
+
+    function resetFormState() {
+      duplicateStatus = 'unchecked';
+      embeddedDocxImageCount = 0;
+      proofSummary = { numbers: 0, images: 0, links: 0, hasBeforeAfter: false };
+      document.getElementById('infoTitle').value = '';
+      document.getElementById('infoAuthor').value = '';
+      document.getElementById('infoDepartment').value = '';
+      document.getElementById('coreKeywordsInput').value = '';
+      document.getElementById('duplicateFindingNote').value = '';
+      document.getElementById('councilRemarksBox').value = '';
+      document.getElementById('specNotesInput').value = '';
+      document.getElementById('documentFileInput').value = '';
+      document.getElementById('fileStatusBadge').classList.add('hidden');
+      const stBox = document.getElementById('sheetSubmitStatus');
+      if (stBox) stBox.classList.add('hidden');
+      document.getElementById('chkEvidenceVerified').checked = false;
+      document.getElementById('badgeEvidenceVerified').innerText = "Chưa kiểm chứng";
+      document.getElementById('badgeEvidenceVerified').className = "text-[10px] px-2 py-0.5 rounded font-bold bg-slate-100 text-slate-600";
+
+      updateProofSummaryUI();
+      updateDuplicateStatusUI();
+      clearDocText();
+
+      const sliders = document.querySelectorAll("input[type='range']");
+      sliders.forEach(s => s.value = 0);
+      updateAllSliderDisplays();
+
+      const checkboxes = document.querySelectorAll("input[type='checkbox']");
+      checkboxes.forEach(cb => cb.checked = false);
+
+      setAssessmentMode('standard');
+      validateTimeLimit();
+    }
+  </script>
+</body>
+</html>
